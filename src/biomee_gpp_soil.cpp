@@ -210,7 +210,7 @@ void gpp(const ClimateStep& forcing, VegetationTile& vegn) {
 
     const double crownarea = cc.crownarea();
     double ftree = 0.0;
-    if (crownarea > eps) {
+    if (crownarea > 0.0) {
       ftree = 1.0 - std::exp(-kappa * cc.leafarea() / crownarea);
     }
     fapar_tree.push_back(ftree);

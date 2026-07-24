@@ -15,11 +15,16 @@
   tolerances matching the documented rsofun snapshot levels.
 * Extend `tests/testthat/test-biomee_cpp_vs_r.R` with placeholder tests for
   `biomee_gs_leuning_drivers` and `biomee_p_model_luluc_drivers`.
-* Document and park the BiomeE `output_annual_tile$Density` parity caveat.
-  The C++17 core reproduces the Fortran reference within rsofun snapshot
-  tolerances, but `Density` shows a transient ~6% deviation around years 39-50
-  of the `biomee_p_model_drivers` spin-up. This is a threshold effect in
-  cohort reproduction/mortality timing, not a P-model 1e-5 numerical mismatch.
+* Improve the BiomeE `output_annual_tile$Density` parity by aligning
+  denominator guards in `src/biomee_annual.cpp` and `src/biomee_gpp_soil.cpp`
+  with the Fortran `> 0.0` / `!= 0.0` tests.  The transient deviation in
+  `Density` for `biomee_p_model_drivers` is reduced from ~6% to ~0.3% (year
+  54).  The remaining residual is dominated by a single cohort that is
+  removed by `vegn_annual_starvation` one year earlier in C++ than in the
+  Fortran reference; it arises from real32 vs double arithmetic in the
+  `bl_max`/`plabl` threshold, not from a P-model 1e-5 numerical mismatch.
+  Reaching the 1e-5 target requires emulating Fortran real32 arithmetic
+  across the BiomeE core.
   The test tolerances in `helper-biomee-compare.R` intentionally allow this
   residual while work to reach 1e-5 continues on a separate branch.
 * Achieve BiomeE C++17 vs Fortran parity and enable the public C++ backend.

@@ -64,11 +64,14 @@ run_biomee_driver_row <- function(runner, drivers, i = 1L,
 # annual cohorts (N_uptk). We align with rsofun's own snapshot levels
 # (0.05/0.08/0.09) because the cohort demography is threshold-sensitive.
 #
-# Known pending issue: output_annual_tile$Density shows a transient ~6%
-# deviation around years 39-50 of the biomee_p_model_drivers spin-up. This is
-# not a P-model 1e-10 difference; it reflects a threshold effect in cohort
-# reproduction/mortality timing. The public C++ backend is enabled, but
-# reducing this residual to 1e-5 is still pending.
+# Known pending issue: output_annual_tile$Density shows a transient ~0.3%
+# deviation at year 54 of the biomee_p_model_drivers spin-up.  After removing
+# the +eps threshold in relayer() and aligning denominator guards with the
+# Fortran original, the residual is dominated by a single cohort that is
+# removed by vegn_annual_starvation() one year earlier in C++ because of
+# real32 vs double arithmetic in the bl_max/plabl threshold.  It is not a
+# P-model 1e-10 difference.  Reaching 1e-5 requires emulating Fortran real32
+# arithmetic across the BiomeE core.
 .biomee_default_tol <- c(
   output_daily_tile     = 5e-2,
   output_annual_tile    = 8e-2,
