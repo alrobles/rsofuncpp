@@ -1,5 +1,9 @@
 # rsofuncpp 0.1.0 (development)
 
+* Add consolidated project status report (`inst/notes/project-status.md`) and
+  update the `README.md` status table.  The report summarises the P-model and
+  BiomeE migration status, merged PRs, quality gates, known pending issues, and
+  the next steps (BiomeE cost functions, Stan calibration, CRAN preflight).
 * Implement and validate `gs_leuning` photosynthesis and LULUC transitions in
   the C++17 BiomeE core. `src/biomee_gpp_soil.cpp` dispatches between P-model
   (`pt == 1`) and `gs_leuning` (`pt != 1`) daily photosynthesis, using the
