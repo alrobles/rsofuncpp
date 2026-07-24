@@ -23,10 +23,15 @@
   removed by `vegn_annual_starvation` one year earlier in C++ than in the
   Fortran reference; it arises from real32 vs double arithmetic in the
   `bl_max`/`plabl` threshold, not from a P-model 1e-5 numerical mismatch.
-  Reaching the 1e-5 target requires emulating Fortran real32 arithmetic
-  across the BiomeE core.
-  The test tolerances in `helper-biomee-compare.R` intentionally allow this
-  residual while work to reach 1e-5 continues on a separate branch.
+  The residual is a numerical artifact of the Fortran `real32`
+  implementation, not an error in the C++17 migration: the C++ backend uses
+  `double` precision and is therefore mathematically more accurate.  Reaching
+  the 1e-5 target would require intentionally emulating the older Fortran
+  `real32` arithmetic so the two binaries take the same threshold branches.
+  A detailed parity report with concrete examples is added in
+  `inst/parity-notes/biomee-density-parity.md`; the test tolerances in
+  `helper-biomee-compare.R` intentionally allow this residual while work to
+  reach 1e-5 continues on a separate branch.
 * Achieve BiomeE C++17 vs Fortran parity and enable the public C++ backend.
   Add unique cohort identifiers (`uid`) to `Cohort`, generate them in
   `create_cohort`/`split_cohort`, and match them to `cID` output rows.  Fix
