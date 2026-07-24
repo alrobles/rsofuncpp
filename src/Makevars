@@ -2,3 +2,12 @@ CXX_STD = CXX17
 PKG_CXXFLAGS += $(SHLIB_OPENMP_CXXFLAGS)
 PKG_LIBS += $(SHLIB_OPENMP_CXXFLAGS) $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
 PKG_LIBS += $(shell ${R_HOME}/bin/Rscript -e "RcppParallel::RcppParallelLibs()")
+
+# On macOS RcppParallel installs libtbb/libtbbmalloc in its package lib/
+# directory.  Make sure the loader can find them at runtime.
+RCPP_PARALLEL_LIB := $(shell ${R_HOME}/bin/Rscript -e "cat(system.file('lib', package='RcppParallel'))")
+ifeq ($(shell uname),Darwin)
+  ifneq ($(RCPP_PARALLEL_LIB),)
+    PKG_LIBS += -Wl,-rpath,$(RCPP_PARALLEL_LIB)
+  endif
+endif

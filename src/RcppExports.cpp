@@ -10,6 +10,16 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// biomee_cpp_ready
+bool biomee_cpp_ready();
+RcppExport SEXP _rsofuncpp_biomee_cpp_ready() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(biomee_cpp_ready());
+    return rcpp_result_gen;
+END_RCPP
+}
 // calc_pmodel_cpp
 List calc_pmodel_cpp(NumericVector tc, NumericVector vpd, NumericVector co2, NumericVector ppfd, double patm, double kphio, double beta, double soilmstress, bool c4);
 RcppExport SEXP _rsofuncpp_calc_pmodel_cpp(SEXP tcSEXP, SEXP vpdSEXP, SEXP co2SEXP, SEXP ppfdSEXP, SEXP patmSEXP, SEXP kphioSEXP, SEXP betaSEXP, SEXP soilmstressSEXP, SEXP c4SEXP) {
@@ -69,6 +79,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_rsofuncpp_biomee_cpp_ready", (DL_FUNC) &_rsofuncpp_biomee_cpp_ready, 0},
     {"_rsofuncpp_calc_pmodel_cpp", (DL_FUNC) &_rsofuncpp_calc_pmodel_cpp, 9},
     {"_rsofuncpp_run_pmodel_cpp_bysite_impl", (DL_FUNC) &_rsofuncpp_run_pmodel_cpp_bysite_impl, 18},
     {"_rsofuncpp_rsofuncpp_ok", (DL_FUNC) &_rsofuncpp_rsofuncpp_ok, 0},
