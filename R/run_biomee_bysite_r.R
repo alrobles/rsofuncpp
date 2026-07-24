@@ -513,9 +513,10 @@ run_biomee_r_bysite <- function(
 
 #' Run BiomeE for a single site
 #'
-#' Public entry point mirroring \code{rsofun::run_biomee_f_bysite()}. Currently
-#' dispatches to the pure-R Stage 1 reference \code{\link{run_biomee_r_bysite}}
-#' while the C++17 backend is being developed.
+#' Public entry point mirroring \code{rsofun::run_biomee_f_bysite()}. Dispatches
+#' to the C++17 backend \code{\link{run_biomee_cpp_bysite}} once it is ready
+#' (\code{biomee_cpp_ready()} is \code{TRUE}); otherwise falls back to the
+#' validated pure-R Stage 1 reference \code{\link{run_biomee_r_bysite}}.
 #'
 #' @inheritParams run_biomee_r_bysite
 #' @return A named list of land-unit outputs. If a single land unit is
@@ -552,7 +553,12 @@ run_biomee_bysite <- function(
     init_lu = NULL,
     luc_forcing = NULL,
     makecheck = TRUE) {
-  run_biomee_r_bysite(
+  driver_fun <- if (isTRUE(biomee_cpp_ready())) {
+    run_biomee_cpp_bysite
+  } else {
+    run_biomee_r_bysite
+  }
+  driver_fun(
     sitename = sitename,
     params_siml = params_siml,
     site_info = site_info,
@@ -627,8 +633,10 @@ runread_biomee_r <- function(drivers, makecheck = TRUE) {
 
 #' Run BiomeE for multiple sites
 #'
-#' Public entry point mirroring \code{rsofun::runread_biomee_f()}. Currently
-#' dispatches to the pure-R Stage 1 reference \code{\link{runread_biomee_r}}.
+#' Public entry point mirroring \code{rsofun::runread_biomee_f()}. Dispatches
+#' to the C++17 backend \code{\link{runread_biomee_cpp}} once it is ready
+#' (\code{biomee_cpp_ready()} is \code{TRUE}); otherwise falls back to the
+#' validated pure-R Stage 1 reference \code{\link{runread_biomee_r}}.
 #'
 #' @param drivers A nested data frame with one row per site and columns named
 #'   according to the arguments of \code{\link{run_biomee_bysite}}.
@@ -637,5 +645,10 @@ runread_biomee_r <- function(drivers, makecheck = TRUE) {
 #'   column per land unit (named \code{data} when a single land unit is used).
 #' @export
 runread_biomee <- function(drivers, makecheck = TRUE) {
-  .runread_biomee_impl(drivers, makecheck, run_biomee_bysite)
+  driver_fun <- if (isTRUE(biomee_cpp_ready())) {
+    run_biomee_cpp_bysite
+  } else {
+    run_biomee_r_bysite
+  }
+  .runread_biomee_impl(drivers, makecheck, driver_fun)
 }

@@ -2,42 +2,77 @@
 #define RSOFUNCPP_BIOMEE_H
 
 // ---------------------------------------------------------------------------
-// BiomeE C++17 backend -- Stage 2 scaffold (work in progress).
+// BiomeE C++17 backend -- Stage 2 data model + deterministic core.
 //
-// This header defines the C++17 data model for the BiomeE ecosystem model so
-// that the Fortran core (cohort demography, allometry, soil biogeochemistry,
+// This header defines the C++17 data model for the BiomeE ecosystem model,
+// mirroring the Fortran derived types in rsofun's `md_interface_in_biomee`,
+// `md_params_core`, `md_orgpool` and `md_cohort` so that the numerical core
+// (cohort demography, allometry, GPP, soil water, soil biogeochemistry and
 // land-use dynamics) can be ported incrementally and validated against the
 // Stage 1 base-R reference `run_biomee_r_bysite()` (see R/run_biomee_bysite_r.R)
 // and the bundled Fortran reference outputs.
 //
-// The numerical dynamics are NOT implemented yet: the public R API
-// (run_biomee_bysite / runread_biomee) currently dispatches to the Stage 1 R
-// reference, which delegates the core to rsofun's compiled `biomee_f_C`. Only
-// once `run_biomee_bysite_impl()` reproduces the reference within tolerance
-// will an Rcpp-exported `run_biomee_cpp_bysite()` be wired in.
+// IMPORTANT (numerical parity): rsofun's Fortran core computes in single
+// precision (default `real` == real32) and only casts to double (real64) when
+// writing the output arrays; the bundled examples spin up for hundreds of
+// years (e.g. 250 for biomee_p_model). Exact double-precision reproduction is
+// therefore not attainable; validation uses the per-column scientific
+// tolerances documented in tests/testthat/helper-biomee-compare.R (structural
+// carbon ~1e-6..1e-2, nitrogen fluxes up to 0.04/0.085 relative), mirroring
+// rsofun's own snapshot tests.
 //
-// Input matrix column orders mirror the Fortran contract in rsofun's
-// wrappersc.c / run_biomee_f_bysite.R (prepare_* helpers). Output array shapes
-// (per land unit) are:
+// Implemented so far (deterministic, self-contained, unit-tested):
+//   * Input population (populate_* -> BiomeEInputs), matching the fixed
+//     column orders in R/run_biomee_bysite_r.R prepare_* helpers.
+//   * Species derived-parameter initialisation (init_pft_data /
+//     init_derived_species_data): LAImax, underLAImax, SRA, alphaBM, Vmax,
+//     LNA, CNleaf0, leafLS, root_frac[3], phenotype, alpha_L.
+//   * Simulation steering (get_steering / get_cycleyear).
+//   * Daily-temperature aggregation over sub-daily steps (md_sofunutils
+//     aggregate) and per-year climate slicing (getclimate).
+//   * Output array shapes/initialisation (NaN) and the year/steering driver
+//     loop skeleton (run_biomee_bysite_impl).
+//
+// Not yet ported (see DESIGN.md and the PR description): the per-day ecosystem
+// dynamics `biosphere_annual()` and its callees -- vegn_CNW_budget (GPP +
+// water + respiration), daily/annual diagnostics, vegn_phenology,
+// vegn_growth_EW (allocation), vegn_annual_starvation, vegn_nat_mortality,
+// kill_old_grass, vegn_reproduction, relayer/reduce, soil biogeochemistry
+// (SOMdecomposition), and the LULUC product-pool / aggregated-tile output.
+//
+// Output array shapes (per land unit), matching wrappersc.c biomee_f_C:
 //   * daily tile   : n_daily        x 36
 //   * annual tile  : n_annual       x 61
 //   * annual cohort: 50 x n_annual_trans x 35
 //   * aggregated   : n_annual       x 71   (LULUC only)
 // ---------------------------------------------------------------------------
 
-#include <vector>
+#include <array>
+#include <cmath>
 #include <string>
+#include <vector>
 
 namespace rsofuncpp {
 namespace biomee {
 
-// Output layout constants (see wrappersc.c biomee_f_C).
-constexpr int n_daily_tile_cols   = 36;
-constexpr int n_annual_tile_cols  = 61;
-constexpr int n_cohort_cols       = 35;
-constexpr int n_cohort_max        = 50;
-constexpr int n_aggregated_cols   = 71;
-constexpr int ndayyear            = 365;
+// ---- Output layout constants (see wrappersc.c biomee_f_C) -----------------
+constexpr int n_daily_tile_cols  = 36;
+constexpr int n_annual_tile_cols = 61;
+constexpr int n_cohort_cols      = 35;
+constexpr int n_cohort_max       = 50;  // out_max_cohorts
+constexpr int n_aggregated_cols  = 71;
+
+// ---- Physical / structural constants (md_params_core, md_interface_in) ----
+constexpr int    ndayyear     = 365;
+constexpr int    nmonth       = 12;
+constexpr double secs_per_day = 86400.0;
+constexpr int    MAX_LEVELS   = 3;  // soil layers for water dynamics
+// Thickness of soil layers (m): thksl = (/0.05, 0.45, 1.5/)
+constexpr std::array<double, MAX_LEVELS> thksl = {0.05, 0.45, 1.5};
+// c_LLS = 1 / LMAs, with LMAs = 0.035  (yr per kgC m-2)
+constexpr double c_LLS       = 28.57143;
+constexpr double PI_biomee   = 3.14159265359;
+constexpr double kTkelvin    = 273.15;
 
 // Photosynthesis / mortality method codes (see build_params_siml).
 enum class PhotosynthMethod { gs_leuning = 1, pmodel = 2 };
@@ -45,22 +80,53 @@ enum class MortalityMethod {
   cstarvation = 1, growthrate = 2, dbh = 3, const_selfthin = 4, bal = 5
 };
 
-// Simulation parameters (row order of prepare_params_siml()).
-struct ParamsSiml {
-  bool   spinup                 = false;
-  int    spinupyears            = 0;
-  int    recycle                = 1;
-  int    firstyeartrend         = 0;
-  int    nyeartrend             = 0;
-  int    steps_per_day          = 1;
-  bool   do_U_shaped_mortality  = false;
-  bool   do_closedN_run         = false;
-  int    code_method_photosynth = 2;
-  int    code_method_mortality  = 3;
-  bool   do_daily_diagnostics   = true;
+// Phenology / physiology status codes (md_cohort).
+enum : int { LEAF_OFF = 0, LEAF_ON = 1, PT_C3 = 0, PT_C4 = 1 };
+
+// ---- Simulation steering (md_params_core) ---------------------------------
+
+// Static steering inputs (steering_parameters).
+struct SteeringParameters {
+  int  spinupyears        = 0;
+  int  nyeartrend         = 0;
+  int  firstyeartrend     = 0;
+  int  recycle            = 1;
+  bool do_spinup          = false;
+  int  runyears           = 0;   // spinup + transient
+  bool do_daily_reporting = false;
 };
 
-// Site meta info (prepare_site_info(): lon, lat, elv, tc_home).
+// Per-year steering state (outtype_steering).
+struct SteeringState {
+  int  year            = 0;
+  int  climateyear     = 0;
+  int  climateyear_idx = 0;  // 1-based (Fortran index)
+  int  forcingyear     = 0;
+  int  forcingyear_idx = 0;  // 1-based (Fortran index)
+  int  outyear         = 0;
+  bool spinup          = false;
+  bool init            = true;
+  bool finalize        = false;
+  bool daily_reporting = false;
+  int  daily_report_idx  = 0;  // 1-based day index into daily output
+  bool cohort_reporting  = false;
+  int  cohort_report_idx = 0;  // 1-based year index into cohort output
+};
+
+// ---- Input parameter structs (md_interface_in_biomee) ---------------------
+
+// params_siml_biomee (see populate_params_siml + build_params_siml).
+struct ParamsSiml {
+  SteeringParameters steering;
+  bool               do_U_shaped_mortality = false;
+  bool               do_closedN_run        = false;
+  int                steps_per_day         = 1;
+  PhotosynthMethod   method_photosynth     = PhotosynthMethod::pmodel;
+  MortalityMethod    method_mortality      = MortalityMethod::dbh;
+  bool               do_daily_diagnostics  = true;
+};
+
+// site_info_biomee (prepare_site_info: lon, lat, elv, tc_home).
 struct SiteInfo {
   double lon     = 0.0;
   double lat     = 0.0;
@@ -68,40 +134,127 @@ struct SiteInfo {
   double tc_home = 25.0;
 };
 
-// One forcing time step (prepare_forcing() column order).
-struct ForcingStep {
-  double ppfd     = 0.0;
-  double temp     = 0.0;
-  double vpd      = 0.0;
-  double rain     = 0.0;
-  double wind     = 0.0;
-  double patm     = 0.0;
-  double co2      = 0.0;
-  double d13c_atm = -8.4;
+// params_tile_biomee (prepare_params_tile: 19 values, in order).
+struct ParamsTile {
+  int    soiltype   = 3;
+  double FLDCAP     = 0.0;
+  double WILTPT     = 0.0;
+  double K1         = 0.0;
+  double K2         = 0.0;
+  double K_nitrogen = 0.0;
+  double MLmixRatio = 0.0;
+  double etaN       = 0.0;
+  double LMAmin     = 0.0;
+  double fsc_fine   = 0.0;
+  double fsc_wood   = 0.0;
+  double GR_factor  = 0.0;
+  double l_fract    = 0.0;
+  double retransN   = 0.0;
+  double f_initialBSW    = 0.0;
+  double f_N_add         = 0.0;
+  double tf_base         = 0.0;
+  double par_mort        = 0.0;
+  double par_mort_under  = 0.0;
 };
 
-// Initial cohort specification (prepare_init_cohorts() column order).
+// params_species_biomee. The first 55 fields are read from the input matrix in
+// the prepare_params_species column order (see R/run_biomee_bysite_r.R); the
+// remaining fields are DERIVED in init_pft_data / init_derived_species_data.
+struct ParamsSpecies {
+  // --- read directly (prepare_params_species column order) ---
+  int    lifeform          = 1;  // 0 grass, 1 tree
+  int    phenotype         = 0;  // 0 deciduous, 1 evergreen (may be overridden)
+  int    pt                = 0;  // photosynthetic pathway (PT_C3 / PT_C4)
+  double alpha_FR          = 0.0;
+  double rho_FR            = 0.0;
+  double root_r            = 0.0;
+  double root_zeta         = 0.0;
+  double Kw_root           = 0.0;
+  double leaf_size         = 0.0;
+  double Vmax              = 0.0;  // overwritten by 0.02 * LNbase
+  double Vannual           = 0.0;
+  double wet_leaf_dreg     = 0.0;
+  double m_cond            = 0.0;
+  double alpha_phot        = 0.0;
+  double gamma_L           = 0.0;
+  double gamma_LN          = 0.0;
+  double gamma_SW          = 0.0;
+  double gamma_FR          = 0.0;
+  double tk_crit           = 0.0;
+  double tk_crit_on        = 0.0;
+  double gdd_crit          = 0.0;
+  double betaON            = 0.0;
+  double betaOFF           = 0.0;
+  double alphaHT           = 0.0;
+  double thetaHT           = 0.0;
+  double alphaCA           = 0.0;
+  double thetaCA           = 0.0;
+  double alphaBM           = 0.0;  // overwritten in init_pft_data
+  double thetaBM           = 0.0;
+  double seedlingsize      = 0.0;
+  double maturalage        = 0.0;
+  double v_seed            = 0.0;
+  double mortrate_d_c      = 0.0;
+  double mortrate_d_u      = 0.0;
+  double LMA               = 0.0;
+  double leafLS            = 0.0;  // overwritten as c_LLS * LMA
+  double LNbase            = 0.0;
+  double CNleafsupport     = 0.0;
+  double rho_wood          = 0.0;
+  double taperfactor       = 0.0;
+  // params_species(41) lAImax is intentionally skipped (overridden).
+  double tauNSC            = 0.0;
+  double fNSNmax           = 0.0;
+  double phiCSA            = 0.0;
+  double CNleaf0           = 0.0;  // overwritten
+  double CNsw0             = 0.0;
+  double CNwood0           = 0.0;
+  double CNroot0           = 0.0;
+  double CNseed0           = 0.0;
+  double NfixRate0         = 0.0;
+  double NfixCost0         = 0.0;
+  double internal_gap_frac = 0.0;
+  double kphio             = 0.0;
+  double phiRL             = 0.0;
+  double LAI_light         = 0.0;
+
+  // --- derived (init_pft_data / init_derived_species_data) ---
+  double alpha_L    = 0.0;
+  double LNA        = 0.0;
+  double SRA        = 0.0;
+  double LAImax     = 0.0;
+  double underLAImax = 0.0;
+  double prob_g     = 1.0;
+  double prob_e     = 1.0;
+  std::array<double, MAX_LEVELS> root_frac = {0.0, 0.0, 0.0};
+
+  // Compute derived species data (mirrors init_pft_data +
+  // init_derived_species_data). Idempotent given the 55 input fields.
+  void init_derived();
+};
+
+// init_cohort_biomee (prepare_init_cohorts column order).
 struct InitCohort {
-  double species = 0.0;
-  double nindivs = 0.0;
-  double bl      = 0.0;
-  double br      = 0.0;
-  double bsw     = 0.0;
-  double bHW     = 0.0;
-  double seedC   = 0.0;
-  double nsc     = 0.0;
-  double lu_index = 0.0;
+  int    species  = 1;
+  double density  = 0.0;
+  double bl       = 0.0;
+  double br       = 0.0;
+  double bsw      = 0.0;
+  double bHW      = 0.0;
+  double seedC    = 0.0;
+  double nsc      = 0.0;
+  int    lu_index = 0;
 };
 
-// Initial soil pools (prepare_init_soil() column order).
+// init_soil_biomee (prepare_init_soil column order).
 struct InitSoil {
-  double fast_soil_C = 0.0;
-  double slow_soil_C = 0.0;
-  double Nmineral    = 0.0;
-  double N_input     = 0.0;
+  double init_fast_soil_C = 0.0;
+  double init_slow_soil_C = 0.0;
+  double init_Nmineral    = 0.0;
+  double N_input          = 0.0;
 };
 
-// Land-unit initial state (prepare_init_lu() column order).
+// init_lu_biomee (prepare_init_lu column order).
 struct InitLu {
   std::string name;
   double fraction                 = 1.0;
@@ -111,31 +264,92 @@ struct InitLu {
   double oxidized_litter_fraction = 0.0;
 };
 
-// Tile- and species-level parameters are passed as flat vectors in the fixed
-// Fortran column order (prepare_params_tile(): 19 values; prepare_params_species():
-// 57 values per species). Kept as vectors until the port needs named access.
-struct BiomeEInputs {
-  ParamsSiml               params_siml;
-  SiteInfo                 site_info;
-  std::vector<double>      params_tile;      // length 19
-  std::vector<std::vector<double>> params_species;  // n_species x 57
-  std::vector<InitCohort>  init_cohort;
-  InitSoil                 init_soil;
-  std::vector<ForcingStep> forcing;
-  std::vector<InitLu>      init_lu;
-  // luc_forcing: n_lu x n_lu x n_lu_tr_years, row-major flattened.
-  std::vector<double>      luc_forcing;
-  int                      n_lu_tr_years = 1;
+// One forcing time step (prepare_forcing column order).
+struct ForcingStep {
+  double ppfd     = 0.0;
+  double temp     = 0.0;  // deg C
+  double vpd      = 0.0;
+  double rain     = 0.0;
+  double wind     = 0.0;
+  double patm     = 0.0;
+  double co2      = 0.0;
+  double d13c_atm = -8.4;
 };
 
-// Planned entry point (not yet defined). Fills the four output arrays for the
-// single-site run. Declared here to freeze the intended interface.
-//
-// void run_biomee_bysite_impl(const BiomeEInputs& in,
-//                             std::vector<double>& out_daily_tile,
-//                             std::vector<double>& out_annual_tile,
-//                             std::vector<double>& out_annual_cohort,
-//                             std::vector<double>& out_aggregated);
+// ---- Material pools (md_orgpool) ------------------------------------------
+struct OrgPool {
+  double c12 = 0.0;
+  double d13 = -9999.0;
+  double n14 = 0.0;
+
+  static OrgPool add(const OrgPool& a, const OrgPool& b);
+  static OrgPool sub(const OrgPool& a, const OrgPool& b);
+  static OrgPool scale(const OrgPool& p, double k);
+};
+
+// ---- Cohort state (md_cohort) ---------------------------------------------
+// Persistent per-cohort state (temporary/flux members omitted until the
+// dynamics are ported).
+struct Cohort {
+  int    layer      = 1;
+  int    firstlayer = 0;
+  int    species    = 1;
+  double density    = 0.0;
+  double age        = 0.0;
+  double topyear    = 0.0;
+  double gdd        = 0.0;
+  int    status     = LEAF_OFF;
+  double leaf_age   = 0.0;
+  OrgPool pleaf, proot, psapw, pwood, pseed, plabl;
+  double bl_max = 0.0;
+  double br_max = 0.0;
+  double DBH_ys = 0.0;
+  double BA_ys  = 0.0;
+};
+
+// ---- Aggregate input container --------------------------------------------
+struct BiomeEInputs {
+  ParamsSiml                 params_siml;
+  SiteInfo                   site_info;
+  ParamsTile                 params_tile;
+  std::vector<ParamsSpecies> params_species;
+  std::vector<InitCohort>    init_cohort;
+  InitSoil                   init_soil;
+  std::vector<ForcingStep>   forcing;
+  std::vector<InitLu>        init_lu;
+  // luc_forcing: n_lu x n_lu x n_lu_tr_years (column-major from R as-array).
+  std::vector<double>        luc_forcing;
+  int                        n_lu_tr_years = 1;
+
+  // Derived at populate time.
+  int    steps_per_day = 1;
+  int    ntstepsyear   = ndayyear;
+  double dt_fast_yr    = 1.0 / ndayyear;
+  double step_seconds  = secs_per_day;
+};
+
+// ---- Free functions (md_params_core) --------------------------------------
+int           get_cycleyear(int year, int spinupyears, int recycle);
+SteeringState get_steering(int year, const SteeringParameters& in);
+
+// Aggregate a sub-daily series (length ndayyear*steps_per_day) into ndayyear
+// daily means (md_sofunutils::aggregate).
+std::vector<double> aggregate_daily(const std::vector<double>& sub,
+                                    int steps_per_day);
+
+// ---- Planned single-site entry point --------------------------------------
+// Fills the four output arrays (row-major, C-order per the layouts above) for
+// a single-site run. Currently initialises them to NaN and runs the steering
+// driver loop; the per-year ecosystem dynamics are not ported yet, so the
+// returned arrays are placeholders (biomee_cpp_ready() == false).
+void run_biomee_bysite_core(const BiomeEInputs& in,
+                            int n_daily,
+                            int n_annual,
+                            int n_annual_trans,
+                            std::vector<double>& out_daily_tile,
+                            std::vector<double>& out_annual_tile,
+                            std::vector<double>& out_annual_cohort,
+                            std::vector<double>& out_aggregated);
 
 }  // namespace biomee
 }  // namespace rsofuncpp

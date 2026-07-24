@@ -17,7 +17,7 @@ runread_pmodel_cpp(drivers, par, makecheck = TRUE, parallel = FALSE)
 \item{parallel}{Logical (not yet supported).}
 }
 \value{
-A named list of per-site output data frames.
+A data frame with columns \code{sitename}, \code{site_info} and a list column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
 }
 \description{
 C++17 backend equivalent of \code{\link{runread_pmodel}}, matching the

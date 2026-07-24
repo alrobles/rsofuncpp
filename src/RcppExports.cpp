@@ -20,6 +20,56 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// biomee_derived_species_cpp
+Rcpp::NumericMatrix biomee_derived_species_cpp(Rcpp::NumericMatrix params_species);
+RcppExport SEXP _rsofuncpp_biomee_derived_species_cpp(SEXP params_speciesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type params_species(params_speciesSEXP);
+    rcpp_result_gen = Rcpp::wrap(biomee_derived_species_cpp(params_species));
+    return rcpp_result_gen;
+END_RCPP
+}
+// biomee_steering_cpp
+Rcpp::NumericMatrix biomee_steering_cpp(int spinupyears, int nyeartrend, int firstyeartrend, int recycle, bool do_spinup, bool do_daily_reporting);
+RcppExport SEXP _rsofuncpp_biomee_steering_cpp(SEXP spinupyearsSEXP, SEXP nyeartrendSEXP, SEXP firstyeartrendSEXP, SEXP recycleSEXP, SEXP do_spinupSEXP, SEXP do_daily_reportingSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type spinupyears(spinupyearsSEXP);
+    Rcpp::traits::input_parameter< int >::type nyeartrend(nyeartrendSEXP);
+    Rcpp::traits::input_parameter< int >::type firstyeartrend(firstyeartrendSEXP);
+    Rcpp::traits::input_parameter< int >::type recycle(recycleSEXP);
+    Rcpp::traits::input_parameter< bool >::type do_spinup(do_spinupSEXP);
+    Rcpp::traits::input_parameter< bool >::type do_daily_reporting(do_daily_reportingSEXP);
+    rcpp_result_gen = Rcpp::wrap(biomee_steering_cpp(spinupyears, nyeartrend, firstyeartrend, recycle, do_spinup, do_daily_reporting));
+    return rcpp_result_gen;
+END_RCPP
+}
+// run_biomee_bysite_impl
+Rcpp::List run_biomee_bysite_impl(Rcpp::NumericMatrix params_siml, Rcpp::NumericMatrix site_info, Rcpp::NumericMatrix params_tile, Rcpp::NumericMatrix params_species, Rcpp::NumericMatrix init_cohort, Rcpp::NumericMatrix init_soil, Rcpp::NumericMatrix forcing, Rcpp::NumericMatrix init_lu, Rcpp::CharacterVector lu_names, Rcpp::NumericVector luc_forcing, int n_daily, int n_annual, int n_annual_trans);
+RcppExport SEXP _rsofuncpp_run_biomee_bysite_impl(SEXP params_simlSEXP, SEXP site_infoSEXP, SEXP params_tileSEXP, SEXP params_speciesSEXP, SEXP init_cohortSEXP, SEXP init_soilSEXP, SEXP forcingSEXP, SEXP init_luSEXP, SEXP lu_namesSEXP, SEXP luc_forcingSEXP, SEXP n_dailySEXP, SEXP n_annualSEXP, SEXP n_annual_transSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type params_siml(params_simlSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type site_info(site_infoSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type params_tile(params_tileSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type params_species(params_speciesSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type init_cohort(init_cohortSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type init_soil(init_soilSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type forcing(forcingSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type init_lu(init_luSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type lu_names(lu_namesSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type luc_forcing(luc_forcingSEXP);
+    Rcpp::traits::input_parameter< int >::type n_daily(n_dailySEXP);
+    Rcpp::traits::input_parameter< int >::type n_annual(n_annualSEXP);
+    Rcpp::traits::input_parameter< int >::type n_annual_trans(n_annual_transSEXP);
+    rcpp_result_gen = Rcpp::wrap(run_biomee_bysite_impl(params_siml, site_info, params_tile, params_species, init_cohort, init_soil, forcing, init_lu, lu_names, luc_forcing, n_daily, n_annual, n_annual_trans));
+    return rcpp_result_gen;
+END_RCPP
+}
 // calc_pmodel_cpp
 List calc_pmodel_cpp(NumericVector tc, NumericVector vpd, NumericVector co2, NumericVector ppfd, double patm, double kphio, double beta, double soilmstress, bool c4);
 RcppExport SEXP _rsofuncpp_calc_pmodel_cpp(SEXP tcSEXP, SEXP vpdSEXP, SEXP co2SEXP, SEXP ppfdSEXP, SEXP patmSEXP, SEXP kphioSEXP, SEXP betaSEXP, SEXP soilmstressSEXP, SEXP c4SEXP) {
@@ -80,6 +130,9 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_rsofuncpp_biomee_cpp_ready", (DL_FUNC) &_rsofuncpp_biomee_cpp_ready, 0},
+    {"_rsofuncpp_biomee_derived_species_cpp", (DL_FUNC) &_rsofuncpp_biomee_derived_species_cpp, 1},
+    {"_rsofuncpp_biomee_steering_cpp", (DL_FUNC) &_rsofuncpp_biomee_steering_cpp, 6},
+    {"_rsofuncpp_run_biomee_bysite_impl", (DL_FUNC) &_rsofuncpp_run_biomee_bysite_impl, 13},
     {"_rsofuncpp_calc_pmodel_cpp", (DL_FUNC) &_rsofuncpp_calc_pmodel_cpp, 9},
     {"_rsofuncpp_run_pmodel_cpp_bysite_impl", (DL_FUNC) &_rsofuncpp_run_pmodel_cpp_bysite_impl, 18},
     {"_rsofuncpp_rsofuncpp_ok", (DL_FUNC) &_rsofuncpp_rsofuncpp_ok, 0},

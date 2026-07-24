@@ -178,7 +178,7 @@ run_pmodel_cpp_bysite <- function(
 #' @param par Model parameters list.
 #' @param makecheck Logical.
 #' @param parallel Logical (not yet supported).
-#' @return A named list of per-site output data frames.
+#' @return A data frame with columns \code{sitename}, \code{site_info} and a list column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
 #' @export
 runread_pmodel_cpp <- function(
     drivers,
@@ -210,6 +210,11 @@ runread_pmodel_cpp <- function(
       verbose     = FALSE
     )
   }
-  names(out_list) <- drivers$sitename
-  out_list
+  data.frame(
+    sitename  = drivers$sitename,
+    site_info = I(drivers$site_info),
+    data      = I(out_list),
+    stringsAsFactors = FALSE,
+    row.names = NULL
+  )
 }

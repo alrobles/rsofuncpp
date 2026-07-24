@@ -53,7 +53,7 @@ test_that("run_pmodel_r_bysite matches Fortran reference on bundled drivers", {
   }
 })
 
-test_that("runread_pmodel returns a named list for bundled drivers", {
+test_that("runread_pmodel returns a nested data frame for bundled drivers", {
   params_modl <- list(
     kphio              = 0.04998,
     kphio_par_a        = 0.0,
@@ -74,7 +74,7 @@ test_that("runread_pmodel returns a named list for bundled drivers", {
     makecheck = FALSE
   )
 
-  expect_type(out, "list")
-  expect_named(out, p_model_drivers$sitename)
-  expect_equal(nrow(out[[1]]), nrow(p_model_drivers$forcing[[1]]))
+  expect_s3_class(out, "data.frame")
+  expect_equal(out$sitename, as.character(p_model_drivers$sitename))
+  expect_equal(nrow(out$data[[1]]), nrow(p_model_drivers$forcing[[1]]))
 })

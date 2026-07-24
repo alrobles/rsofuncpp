@@ -66,7 +66,7 @@ test_that("cost_rmse_pmodel matches hand-computed RMSE", {
     makecheck = FALSE
   )
 
-  mod_df <- out[[1]]
+  mod_df <- out$data[[1]]
   obs_df <- rsofuncpp::p_model_validation$data[[1]]
   merged <- merge(
     mod_df[, c("date", "gpp")],
