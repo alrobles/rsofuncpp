@@ -115,29 +115,6 @@ double air_to_soil_temp(double thetaS,
   return result;
 }
 
-// ---- Process stubs (md_vegetation_processes_biomee / md_soil_biomee) ---------
-// These are intentionally no-ops while the numerical cores are ported. They
-// keep the control flow identical to the Fortran reference and will be replaced
-// by real implementations in follow-up commits.
-void vegn_CNW_budget(VegetationTile& vegn, const ClimateStep& c) {
-  // Per-fast-step water input (mm).
-  if (vegn.inputs != nullptr) {
-    vegn.precp = c.rain * vegn.inputs->step_seconds;
-  } else {
-    vegn.precp = 0.0;
-  }
-  vegn.evap   = 0.0;
-  vegn.runoff = 0.0;
-  vegn.rh     = 0.0;
-}
-
-void vegn_phenology(VegetationTile& /*vegn*/) {}
-void vegn_growth_EW(VegetationTile& /*vegn*/) {}
-void vegn_annual_starvation(VegetationTile& /*vegn*/) {}
-void vegn_nat_mortality(VegetationTile& /*vegn*/) {}
-void kill_old_grass(VegetationTile& /*vegn*/) {}
-void vegn_reproduction(VegetationTile& /*vegn*/) {}
-
 }  // anonymous namespace
 
 // ---- ProductPools ------------------------------------------------------------
@@ -670,6 +647,15 @@ void VegetationTile::annual_diagnostics_post_mortality(bool cohort_reporting) {
   out_annual_tile[annual_tile_index(ANNUAL_TILE_TOTSEED_N)]    = totSeed.n14;
   out_annual_tile[annual_tile_index(ANNUAL_TILE_SEEDLING_C)]   = totNewC.c12;
   out_annual_tile[annual_tile_index(ANNUAL_TILE_SEEDLING_N)]   = totNewC.n14;
+}
+
+// ---- LU properties -----------------------------------------------------------
+InitLu VegetationTile::lu_props() const {
+  if (inputs == nullptr || lu_index < 1 ||
+      lu_index > static_cast<int>(inputs->init_lu.size())) {
+    return InitLu();
+  }
+  return inputs->init_lu[lu_index - 1];
 }
 
 // ---- VegetationTile initialisation -------------------------------------------
