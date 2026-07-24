@@ -244,6 +244,7 @@ constexpr double n_molmass    = 14.0067;   // g N / mol N
 constexpr double H2OLv0       = 2.501e6;   // latent heat H2O, J/kg
 constexpr double DENS_H2O     = 1000.0;    // kg m-3
 constexpr double mol_CO2      = 44.00995e-3; // molar mass of CO2, kg
+constexpr double h2o_molmass   = 18.01528;  // g H2O / mol H2O
 constexpr double eps          = 9.999e-6;  // numerical imprecision allowed
 constexpr double dummy        = -9999.0;   // arbitrary dummy value
 
@@ -813,6 +814,11 @@ inline double calc_rh_vpd(double vpd, double tc) {
   const double esat = 611.0 * std::exp((17.27 * tc) / (tc + 237.3));
   return 1.0 - (vpd / esat);
 }
+
+// ---- Fast-step GPP and soil-water routines (md_gpp_biomee / md_soil_biomee)
+void gpp(const ClimateStep& forcing, VegetationTile& vegn);
+void water_supply_layer(VegetationTile& vegn);
+void SoilWaterDynamicsLayer(const ClimateStep& forcing, VegetationTile& vegn);
 
 // ---- Annual ecosystem dynamics driver (md_biosphere_biomee) ----------------
 void biosphere_annual(const SteeringState& st,
