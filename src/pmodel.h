@@ -1,5 +1,5 @@
-#ifndef RSOFUNCPP_PMODEL_HPP
-#define RSOFUNCPP_PMODEL_HPP
+#ifndef RSOFUNCPP_PMODEL_H
+#define RSOFUNCPP_PMODEL_H
 
 #include <cmath>
 #include <algorithm>
