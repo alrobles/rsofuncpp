@@ -1,5 +1,11 @@
 # rsofuncpp 0.1.0 (development)
 
+* Add technical note `inst/notes/stan-external-cpp-feasibility.md` summarising
+  the investigation into calling the C++17 BiomeE/P-model core from
+  `cmdstan` / `cmdstanr`.  The conclusion is that a plain external C++ wrapper
+  works only for `generated quantities`; for HMC sampling the model must either
+  be rewritten in Stan, templated with `stan::math` types, or supplied with
+  manual reverse-mode gradients.
 * Add BiomeE cost functions `cost_rmse_biomee()` and `cost_likelihood_biomee()`
   in pure base R.  They mirror `rsofun::cost_rmse_biomee()` /
   `rsofun::cost_likelihood_biomee()` but avoid the tidyverse pipeline and can be
