@@ -11,6 +11,11 @@
 * Fix package-level constant collision that caused `calc_patm_r()` to use
   the wrong reference temperature when `R/pmodel_r.R` and
   `R/pmodel_bysite_r.R` were loaded together.
+* Add `tests/testthat/helper-compare.R` with a direct `.Call` to the
+  `rsofun` Fortran `.so` and a `test-pmodel_transparency.R` test that
+  compares `rsofuncpp::run_pmodel_bysite()` against the live `rsofun`
+  Fortran output (the `rsofun` R wrappers depend on an older `dplyr`
+  stack, so the helpers bypass them).
 
 # rsofuncpp 0.0.0.9000 (development)
 
