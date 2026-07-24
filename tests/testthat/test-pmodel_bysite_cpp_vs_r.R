@@ -47,7 +47,7 @@ test_that("run_pmodel_cpp_bysite matches run_pmodel_r_bysite on bundled drivers"
   }
 })
 
-test_that("runread_pmodel_cpp returns a named list matching runread_pmodel", {
+test_that("runread_pmodel_cpp returns a nested data frame matching runread_pmodel", {
   params_modl <- list(
     kphio              = 0.04998,
     kphio_par_a        = 0.0,
@@ -73,8 +73,9 @@ test_that("runread_pmodel_cpp returns a named list matching runread_pmodel", {
     makecheck = FALSE
   )
 
-  expect_type(out_cpp, "list")
-  expect_named(out_cpp, p_model_drivers$sitename)
-  expect_equal(nrow(out_cpp[[1]]), nrow(p_model_drivers$forcing[[1]]))
-  expect_equal(out_cpp[[1]]$gpp, out_r[[1]]$gpp, tolerance = 1e-5)
+  expect_s3_class(out_cpp, "data.frame")
+  expect_s3_class(out_r, "data.frame")
+  expect_equal(out_cpp$sitename, as.character(p_model_drivers$sitename))
+  expect_equal(nrow(out_cpp$data[[1]]), nrow(p_model_drivers$forcing[[1]]))
+  expect_equal(out_cpp$data[[1]]$gpp, out_r$data[[1]]$gpp, tolerance = 1e-5)
 })

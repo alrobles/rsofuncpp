@@ -66,7 +66,7 @@
 
 #' @noRd
 .cost_prepare_pmodel <- function(df_mod, obs, targets) {
-  # df_mod: named list of per-site output data frames from runread_pmodel()
+  # df_mod: data frame from runread_pmodel() with columns sitename, data
   # obs: nested data frame with columns sitename and data
   # targets: character vector of target variable names
   #
@@ -75,13 +75,14 @@
   out <- list()
   for (t in targets) out[[t]] <- data.frame()
 
-  mod_sites <- names(df_mod)
+  mod_sites <- as.character(df_mod$sitename)
 
   for (i in seq_len(nrow(obs))) {
     s <- obs$sitename[i]
-    if (!s %in% mod_sites) next
+    mod_i <- which(mod_sites == s)
+    if (length(mod_i) == 0) next
     obs_df <- obs$data[[i]]
-    mod_df <- df_mod[[s]]
+    mod_df <- df_mod$data[[mod_i[1]]]
 
     is_flux <- "date" %in% names(obs_df)
 
