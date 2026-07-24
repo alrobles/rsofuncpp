@@ -1175,7 +1175,7 @@ run_pmodel_bysite <- function(
     makecheck = TRUE,
     verbose = TRUE
 ) {
-  .run_pmodel_r_bysite(
+  run_pmodel_cpp_bysite(
     sitename = sitename,
     params_siml = params_siml,
     site_info = site_info,
@@ -1232,29 +1232,12 @@ runread_pmodel <- function(
     makecheck = TRUE,
     parallel = FALSE
 ) {
-  if (!parallel) {
-    if (is.data.frame(drivers) && all(c("sitename", "params_siml", "site_info", "forcing") %in% names(drivers))) {
-      n <- nrow(drivers)
-      out_list <- vector("list", n)
-      for (i in seq_len(n)) {
-        out_list[[i]] <- .run_pmodel_r_bysite(
-          sitename = drivers$sitename[i],
-          params_siml = drivers$params_siml[[i]],
-          site_info = drivers$site_info[[i]],
-          forcing = drivers$forcing[[i]],
-          params_modl = par,
-          makecheck = makecheck,
-          verbose = FALSE
-        )
-      }
-      names(out_list) <- drivers$sitename
-      out_list
-    } else {
-      stop("drivers must be a data frame with columns sitename, params_siml, site_info, forcing")
-    }
-  } else {
-    stop("parallel runread not yet supported")
-  }
+  runread_pmodel_cpp(
+    drivers = drivers,
+    par = par,
+    makecheck = makecheck,
+    parallel = parallel
+  )
 }
 
 #' Pure-R reference multi-site P-model run
@@ -1276,5 +1259,24 @@ runread_pmodel_r <- function(
     makecheck = TRUE,
     parallel = FALSE
 ) {
-  runread_pmodel(drivers, par, makecheck, parallel)
+  if (parallel) stop("parallel runread not yet supported")
+  if (!(is.data.frame(drivers) &&
+        all(c("sitename", "params_siml", "site_info", "forcing") %in% names(drivers)))) {
+    stop("drivers must be a data frame with columns sitename, params_siml, site_info, forcing")
+  }
+  n <- nrow(drivers)
+  out_list <- vector("list", n)
+  for (i in seq_len(n)) {
+    out_list[[i]] <- .run_pmodel_r_bysite(
+      sitename = drivers$sitename[i],
+      params_siml = drivers$params_siml[[i]],
+      site_info = drivers$site_info[[i]],
+      forcing = drivers$forcing[[i]],
+      params_modl = par,
+      makecheck = makecheck,
+      verbose = FALSE
+    )
+  }
+  names(out_list) <- drivers$sitename
+  out_list
 }
