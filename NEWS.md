@@ -1,5 +1,9 @@
 # rsofuncpp 0.1.0 (development)
 
+* Align `runread_pmodel()` and `runread_pmodel_cpp()` output with
+  `rsofun::runread_pmodel_f()`: a data frame with `sitename`, `site_info` and
+  a list column `data` (instead of a named list). Update `cost_rmse_pmodel()`
+  and `cost_likelihood_pmodel()` to consume the nested data frame.
 * BiomeE Stage 1 pure-R reference `run_biomee_r_bysite()` and
   `runread_biomee_r()`, plus the public API `run_biomee_bysite()` and
   `runread_biomee()` matching `rsofun::run_biomee_f_bysite()` /
