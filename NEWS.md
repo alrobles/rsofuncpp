@@ -1,5 +1,12 @@
 # rsofuncpp 0.1.0 (development)
 
+* Document and park the BiomeE `output_annual_tile$Density` parity caveat.
+  The C++17 core reproduces the Fortran reference within rsofun snapshot
+  tolerances, but `Density` shows a transient ~6% deviation around years 39-50
+  of the `biomee_p_model_drivers` spin-up. This is a threshold effect in
+  cohort reproduction/mortality timing, not a P-model 1e-5 numerical mismatch.
+  The test tolerances in `helper-biomee-compare.R` intentionally allow this
+  residual while work to reach 1e-5 continues on a separate branch.
 * Achieve BiomeE C++17 vs Fortran parity and enable the public C++ backend.
   Add unique cohort identifiers (`uid`) to `Cohort`, generate them in
   `create_cohort`/`split_cohort`, and match them to `cID` output rows.  Fix
