@@ -273,6 +273,7 @@ BiomeEInputs populate_inputs(const Rcpp::NumericMatrix& params_siml,
                              const Rcpp::NumericMatrix& forcing,
                              const Rcpp::NumericMatrix& init_lu,
                              const std::vector<std::string>& lu_names,
+                             const Rcpp::NumericVector& luc_forcing,
                              int n_lu_tr_years) {
   BiomeEInputs in;
 
@@ -448,6 +449,11 @@ BiomeEInputs populate_inputs(const Rcpp::NumericMatrix& params_siml,
     lu.oxidized_litter_fraction = init_lu(i, 4);
   }
 
+  in.luc_forcing.resize(luc_forcing.size());
+  for (R_xlen_t i = 0; i < luc_forcing.size(); ++i) {
+    in.luc_forcing[i] = luc_forcing[i];
+  }
+
   in.n_lu_tr_years = n_lu_tr_years;
   return in;
 }
@@ -619,7 +625,7 @@ Rcpp::List run_biomee_bysite_impl(
   BiomeEInputs in =
       populate_inputs(params_siml, site_info, params_tile, params_species,
                       init_cohort, init_soil, forcing, init_lu, names,
-                      n_lu_tr_years);
+                      luc_forcing, n_lu_tr_years);
 
   const int n_lu = static_cast<int>(in.init_lu.size());
 

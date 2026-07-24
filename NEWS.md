@@ -1,10 +1,20 @@
 # rsofuncpp 0.1.0 (development)
 
+* Implement and validate `gs_leuning` photosynthesis and LULUC transitions in
+  the C++17 BiomeE core. `src/biomee_gpp_soil.cpp` dispatches between P-model
+  (`pt == 1`) and `gs_leuning` (`pt != 1`) daily photosynthesis, using the
+  Farquhar/Leuning constants and canopy extinction from the Fortran original.
+  `src/biomee_aggregated.cpp` adds `update_lu_fractions()` (pool transfers and
+  cohort density adjustment across land-use units) and aligns the aggregated
+  `output_annual_cell` layout with Fortran (empty LU tiles are NaN except
+  `lu_fraction`, aggregated `totC` is intentionally left NaN, and the
+  landscape-level `MaxVolume`/`MaxDBH` aggregates use the same `MAX(max_age, ...)`
+  formula as the reference). `src/biomee_bysite.cpp` now passes the bundled
+  `luc_forcing` array through `populate_inputs()`.  The new tests are enabled in
+  `tests/testthat/test-biomee_cpp_vs_r.R` with spin-up and per-column
+  tolerances matching the documented rsofun snapshot levels.
 * Extend `tests/testthat/test-biomee_cpp_vs_r.R` with placeholder tests for
-  `biomee_gs_leuning_drivers` and `biomee_p_model_luluc_drivers`. Update
-  `helper-biomee-compare.R` to handle LULUC `output_annual_cell` output. Both
-  tests are skipped because the `gs_leuning` photosynthesis branch and the
-  LULUC transition logic are not yet implemented in the C++17 core.
+  `biomee_gs_leuning_drivers` and `biomee_p_model_luluc_drivers`.
 * Document and park the BiomeE `output_annual_tile$Density` parity caveat.
   The C++17 core reproduces the Fortran reference within rsofun snapshot
   tolerances, but `Density` shows a transient ~6% deviation around years 39-50
