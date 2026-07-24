@@ -28,37 +28,6 @@ inline double safe_div(double a, double b, double default_val = 0.0) {
 void SOMdecomposition(VegetationTile& vegn);
 void vegn_N_uptake(VegetationTile& vegn);
 
-// ---- Fast-step GPP / water balance (STUBS - to be replaced by real core) ----
-
-void gpp(const ClimateStep& /*forcing*/, VegetationTile& vegn) {
-  // TODO: port md_gpp_biomee (pmodel and gs_leuning branches).
-  for (auto& cc : vegn.cohorts) {
-    cc.fast_fluxes.GPP = 0.0;
-    cc.fast_fluxes.bigdelta = 20.0;  // permil, used for gs_leuning d13C
-    cc.fast_fluxes.d13c_gpp = -28.0; // arbitrary placeholder
-  }
-}
-
-void water_supply_layer(VegetationTile& vegn) {
-  // TODO: port md_soil_biomee::water_supply_layer.
-  if (vegn.inputs == nullptr) return;
-  for (auto& cc : vegn.cohorts) {
-    for (int i = 0; i < MAX_LEVELS; ++i) cc.WupL[i] = 0.0;
-  }
-}
-
-void SoilWaterDynamicsLayer(const ClimateStep& c, VegetationTile& vegn) {
-  // TODO: port full soil water balance.
-  if (vegn.inputs != nullptr) {
-    vegn.precp = c.rain * vegn.inputs->step_seconds; // kg m-2 step-1
-  } else {
-    vegn.precp = 0.0;
-  }
-  vegn.evap   = 0.0;
-  vegn.runoff = 0.0;
-  vegn.rh     = 0.0;
-}
-
 // ---- Autotrophic respiration (md_vegetation_processes_biomee) ----------------
 
 void plant_respiration(Cohort& cc, double tairK, const BiomeEInputs* inputs) {
@@ -659,6 +628,7 @@ void vegn_reproduction(VegetationTile& vegn) {
 
     Cohort& cc = vegn.create_cohort();
     cc.species = species;
+    cc.sp_ = &sp;
     cc.layer = 1;
     cc.firstlayer = 1;
     cc.density = safe_div(seed[k].c12, sp.seedlingsize);

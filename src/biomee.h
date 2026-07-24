@@ -836,11 +836,6 @@ void biosphere_annual(const SteeringState& st,
                       const std::vector<ClimateStep>& climate,
                       VegetationTile& vegn);
 
-// ---- Fast-step ecosystem processes (md_gpp_biomee / md_soil_biomee) --------
-void gpp(const ClimateStep& forcing, VegetationTile& vegn);
-void water_supply_layer(VegetationTile& vegn);
-void SoilWaterDynamicsLayer(const ClimateStep& forcing, VegetationTile& vegn);
-
 // ---- Daily / annual vegetation processes (md_vegetation_processes_biomee) ---
 void vegn_CNW_budget(VegetationTile& vegn, const ClimateStep& forcing);
 void vegn_phenology(VegetationTile& vegn);
