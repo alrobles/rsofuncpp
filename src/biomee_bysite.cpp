@@ -51,6 +51,14 @@ OrgPool OrgPool::scale(const OrgPool& p, double k) {
   return r;
 }
 
+OrgPool OrgPool::scale_div(const OrgPool& p, double k) {
+  OrgPool r;
+  r.c12 = p.c12 / k;
+  r.d13 = p.d13;
+  r.n14 = p.n14 / k;
+  return r;
+}
+
 // ---- Species derived parameters (init_pft_data / init_derived_species_data)
 
 void ParamsSpecies::init_derived() {

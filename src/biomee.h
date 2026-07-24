@@ -87,6 +87,7 @@ constexpr double n_molmass    = 14.0067;   // g N / mol N
 constexpr double H2OLv0       = 2.501e6;   // latent heat H2O, J/kg
 constexpr double DENS_H2O     = 1000.0;    // kg m-3
 constexpr double mol_CO2      = 44.00995e-3; // molar mass of CO2, kg
+constexpr double eps          = 9.999e-6;  // numerical imprecision allowed
 constexpr double dummy        = -9999.0;   // arbitrary dummy value
 
 // Photosynthesis / mortality method codes (see build_params_siml).
@@ -315,26 +316,121 @@ struct OrgPool {
   static OrgPool add(const OrgPool& a, const OrgPool& b);
   static OrgPool sub(const OrgPool& a, const OrgPool& b);
   static OrgPool scale(const OrgPool& p, double k);
+  static OrgPool scale_div(const OrgPool& p, double k);
+
+  // In-place additions (md_orgpool member procedures).
+  void add_carbon(double delta, double signature) {
+    const double new_c12 = c12 + delta;
+    d13 = (d13 * c12 + signature * delta) / new_c12;
+    c12 = new_c12;
+  }
+  void add_c12(double delta) { c12 += delta; }
+  void add_n14(double delta) { n14 += delta; }
+};
+
+inline OrgPool operator+(const OrgPool& a, const OrgPool& b) { return OrgPool::add(a, b); }
+inline OrgPool operator-(const OrgPool& a, const OrgPool& b) { return OrgPool::sub(a, b); }
+inline OrgPool operator*(const OrgPool& p, double k)          { return OrgPool::scale(p, k); }
+inline OrgPool operator*(double k, const OrgPool& p)          { return OrgPool::scale(p, k); }
+inline OrgPool operator/(const OrgPool& p, double k)          { return OrgPool::scale_div(p, k); }
+
+// ---- Common fluxes (md_common_fluxes) -------------------------------------
+struct CommonFluxes {
+  double Trsp     = 0.0;
+  double GPP      = 0.0;
+  double Resp     = 0.0;
+  double Nup      = 0.0;
+  double fixedN   = 0.0;
+  double bigdelta = dummy;
+  double d13c_gpp = dummy;
+
+  double npp() const { return GPP - Resp; }
+
+  void add(const CommonFluxes& delta, double scale = 1.0) {
+    Trsp   += delta.Trsp   * scale;
+    GPP    += delta.GPP    * scale;
+    Resp   += delta.Resp   * scale;
+    Nup    += delta.Nup    * scale;
+    fixedN += delta.fixedN * scale;
+    bigdelta = dummy;
+    d13c_gpp = dummy;
+  }
 };
 
 // ---- Cohort state (md_cohort) ---------------------------------------------
-// Persistent per-cohort state (temporary/flux members omitted until the
-// dynamics are ported).
 struct Cohort {
-  int    layer      = 1;
-  int    firstlayer = 0;
-  int    species    = 1;
-  double density    = 0.0;
-  double age        = 0.0;
-  double topyear    = 0.0;
-  double gdd        = 0.0;
-  int    status     = LEAF_OFF;
-  double leaf_age   = 0.0;
+  // Metadata
+  int layer       = 1;
+  int firstlayer  = 0;
+  int species     = 1;
+
+  // Population structure
+  double density   = 0.0;
+  double deathrate = 0.0;
+  double age       = 0.0;
+  double topyear   = 0.0;
+
+  // Biological prognostic variables
+  double gdd       = 0.0;
+  int    status    = LEAF_OFF;
+  double leaf_age  = 0.0;
+
+  // Organic pools (kg C tree-1)
   OrgPool pleaf, proot, psapw, pwood, pseed, plabl;
+
+  // Nitrogen model related variables
   double bl_max = 0.0;
   double br_max = 0.0;
+
+  // Fast, daily and annual fluxes
+  CommonFluxes fast_fluxes;
+  CommonFluxes daily_fluxes;
+  CommonFluxes annual_fluxes;
+  double resl = 0.0;
+  double resr = 0.0;
+  double C_growth = 0.0;
+  double N_growth = 0.0;
+  double resg = 0.0;
+  double NPPleaf = 0.0;
+  double NPProot = 0.0;
+  double NPPwood = 0.0;
+  double m_turnover = 0.0;
+
+  // Water uptake
+  std::array<double, MAX_LEVELS> WupL = {};
+
+  // Memory variables
   double DBH_ys = 0.0;
   double BA_ys  = 0.0;
+
+  // Pointer to species parameters (set during tile initialisation).
+  const ParamsSpecies* sp_ = nullptr;
+
+  // Accessors
+  const ParamsSpecies& sp() const { return *sp_; }
+
+  // Derived variables
+  double NSNmax() const;
+  double dbh() const;
+  double height() const;
+  double crownarea() const;
+  double leafarea() const;
+  double W_supply() const;
+  double rootareaL(int level) const;  // level is 1-based (Fortran)
+  double rootarea() const;
+  double lai() const;
+  double basal_area() const;
+  double volume() const;
+  double layerfrac() const;
+
+  // Cohort interaction
+  void merge_in(const Cohort& other);
+  void reset_cohort();
+  bool can_be_merged_with(const Cohort& other) const;
+
+  // Initialisation
+  void initialize_cohort_from_biomass();
+  void init_bl_br();
 };
 
 // ---- Aggregate input container --------------------------------------------
