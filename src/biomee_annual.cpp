@@ -19,7 +19,7 @@ namespace {
 
 // Helpers
 inline double safe_div(double a, double b, double default_val = 0.0) {
-  return (std::abs(b) > eps) ? a / b : default_val;
+  return (b != 0.0) ? a / b : default_val;
 }
 
 }  // anonymous namespace
@@ -110,7 +110,7 @@ void update_plant_pools(Cohort& cc, VegetationTile& vegn,
   // Fine litter: roots + fine leaf fraction (remaining fraction, not retranslocated)
   const double fine_c12 = (dR.c12 + dL_fine_c12) * (1.0 - pt.l_fract);
   double fine_d13 = dR.d13;
-  if ((dL_fine_c12 + dR.c12) > eps) {
+  if ((dL_fine_c12 + dR.c12) > 0.0) {
     fine_d13 = (dR.c12 * dR.d13 + dL_fine_c12 * dL.d13) /
                (dL_fine_c12 + dR.c12);
   }
@@ -119,7 +119,7 @@ void update_plant_pools(Cohort& cc, VegetationTile& vegn,
   // Coarse litter: stem + coarse leaf fraction
   const double coarse_c12 = (dStem.c12 + dL_coarse_c12) * (1.0 - pt.l_fract);
   double coarse_d13 = dStem.d13;
-  if ((dL_coarse_c12 + dStem.c12) > eps) {
+  if ((dL_coarse_c12 + dStem.c12) > 0.0) {
     coarse_d13 = (dStem.c12 * dStem.d13 + dL_coarse_c12 * dL.d13) /
                  (dL_coarse_c12 + dStem.c12);
   }
@@ -145,13 +145,13 @@ void Seasonal_fall(Cohort& cc, VegetationTile& vegn) {
     double dNStem = 0.0;
 
     if (sp.lifeform == 0) {  // grasses
-      const double frac = (cc.pleaf.c12 > eps) ? std::min(1.0, dBL / cc.pleaf.c12) : 0.0;
+      const double frac = (cc.pleaf.c12 > 0.0) ? std::min(1.0, dBL / cc.pleaf.c12) : 0.0;
       dBStem = frac * cc.psapw.c12;
       dNStem = frac * cc.psapw.n14;
     }
 
-    const double dNL = (cc.pleaf.c12 > eps) ? dBL / cc.pleaf.c12 * cc.pleaf.n14 : 0.0;
-    const double dNR = (cc.proot.c12 > eps) ? dBR / cc.proot.c12 * cc.proot.n14 : 0.0;
+    const double dNL = (cc.pleaf.c12 > 0.0) ? dBL / cc.pleaf.c12 * cc.pleaf.n14 : 0.0;
+    const double dNR = (cc.proot.c12 > 0.0) ? dBR / cc.proot.c12 * cc.proot.n14 : 0.0;
 
     update_plant_pools(cc, vegn,
                        OrgPool(dBL, cc.pleaf.d13, dNL),
@@ -253,7 +253,7 @@ void vegn_phenology(VegetationTile& vegn) {
         double ccNSC_d13 = -9999.0;
         const double total_c = cc.plabl.c12 + cc.pleaf.c12 + cc.psapw.c12 +
                                cc.pwood.c12 + cc.proot.c12 + cc.pseed.c12;
-        if (total_c > eps) {
+        if (total_c > 0.0) {
           ccNSC_d13 =
               (cc.plabl.c12 * cc.plabl.d13 + cc.pleaf.c12 * cc.pleaf.d13 +
                cc.psapw.c12 * cc.psapw.d13 + cc.pwood.c12 * cc.pwood.d13 +
@@ -361,7 +361,7 @@ void vegn_growth_EW(VegetationTile& vegn) {
       // N limitation on allocation
       if (cc.N_growth < N_demand) {
         const double Nsupplyratio = std::max(0.0, std::min(1.0, cc.N_growth / N_demand));
-        const double r_N_SD = (N_demand > eps) ? cc.N_growth / N_demand : 0.0;
+        const double r_N_SD = (N_demand > 0.0) ? cc.N_growth / N_demand : 0.0;
 
         if (sp.lifeform > 0) {  // trees
           if (r_N_SD <= 1.0 && r_N_SD > 0.0) {
@@ -390,7 +390,7 @@ void vegn_growth_EW(VegetationTile& vegn) {
       cc.pseed.add_carbon(dSeed, cc.plabl.d13);
       cc.plabl.add_c12(-dBR - dBL - dSeed - dBSW);
 
-      if (cc.pleaf.c12 > eps) {
+      if (cc.pleaf.c12 > 0.0) {
         cc.leaf_age = (1.0 - dBL / cc.pleaf.c12) * cc.leaf_age;
       }
       cc.resg = 0.5 * (dBR + dBL + dSeed + dBSW);
@@ -420,7 +420,7 @@ void vegn_growth_EW(VegetationTile& vegn) {
             sp.alphaBM *
             (std::pow(cc.dbh(), sp.thetaBM) - std::pow(DBHwd, sp.thetaBM));
         const double dBHW = std::max(cc.psapw.c12 - BSWmax, 0.0);
-        const double dNS = (cc.psapw.c12 > eps) ? dBHW / cc.psapw.c12 * cc.psapw.n14 : 0.0;
+        const double dNS = (cc.psapw.c12 > 0.0) ? dBHW / cc.psapw.c12 * cc.psapw.n14 : 0.0;
 
         const OrgPool dHW_pool(dBHW, cc.psapw.d13, dNS);
         cc.pwood = cc.pwood + dHW_pool;
@@ -518,7 +518,7 @@ void vegn_nat_mortality(VegetationTile& vegn) {
                       (1.0 + A_mort * std::exp(B_mort * dbh)) /
                       (1.0 + std::exp(B_mort * dbh));
         } else {
-          if (it->bl_max > eps) {
+          if (it->bl_max > 0.0) {
             deathrate = param_nsc * 0.05 *
                         (std::exp(-3.5 * (it->plabl.c12 / it->bl_max)) /
                          (0.01 + std::exp(-3.5 * (it->plabl.c12 / it->bl_max))));
@@ -633,6 +633,11 @@ void vegn_reproduction(VegetationTile& vegn) {
     cc.firstlayer = 1;
     cc.density = safe_div(seed[k].c12, sp.seedlingsize);
 
+    // init_bl_br uses allometry with current (zero) sapwood/wood mass, exactly
+    // as in the Fortran reproduction routine, before seedling carbon pools are
+    // assigned.
+    cc.init_bl_br();
+
     cc.pleaf = OrgPool();
     cc.proot = OrgPool(0.1 * sp.seedlingsize, seed[k].d13,
                        0.1 * sp.seedlingsize / sp.CNroot0);
@@ -649,13 +654,11 @@ void vegn_reproduction(VegetationTile& vegn) {
     cc.pwood.n14 = cc.pwood.c12 / sp.CNwood0;
     cc.pseed.n14 = 0.0;
 
-    if (cc.density > eps && seed[k].c12 > eps) {
+    if (cc.density > 0.0 && seed[k].c12 > 0.0) {
       cc.plabl.n14 = sp.seedlingsize * seed[k].n14 / seed[k].c12 -
                      (cc.pleaf.n14 + cc.proot.n14 + cc.psapw.n14 +
                       cc.pwood.n14);
     }
-
-    cc.init_bl_br();
 
     cc.NPPleaf = cc.pleaf.c12;
     cc.NPProot = cc.proot.c12;
@@ -713,9 +716,9 @@ void SOMdecomposition(VegetationTile& vegn) {
   const double extra_turnover = 1.0 / (1.0 + lu.extra_turnover_rate);
 
   const double CNfast =
-      (vegn.psoil_fs.n14 > eps) ? vegn.psoil_fs.c12 / vegn.psoil_fs.n14 : 0.0;
+      (vegn.psoil_fs.n14 > 0.0) ? vegn.psoil_fs.c12 / vegn.psoil_fs.n14 : 0.0;
   const double CNslow =
-      (vegn.psoil_sl.n14 > eps) ? vegn.psoil_sl.c12 / vegn.psoil_sl.n14 : 0.0;
+      (vegn.psoil_sl.n14 > 0.0) ? vegn.psoil_sl.c12 / vegn.psoil_sl.n14 : 0.0;
 
   const double micr_C_loss =
       vegn.pmicr.c12 *
@@ -730,11 +733,11 @@ void SOMdecomposition(VegetationTile& vegn) {
   const double NforM = fNM * vegn.inorg.n14;
 
   double CUEfast = CUE0;
-  if (fast_L_loss > eps) {
+  if (slow_L_loss > 0.0 && fast_L_loss > 0.0) {
     CUEfast = std::min(CUE0, CNm * (fast_L_loss / CNfast + NforM) / fast_L_loss);
   }
   double CUEslow = CUE0;
-  if (slow_L_loss > eps) {
+  if (slow_L_loss > 0.0) {
     CUEslow = std::min(CUE0, CNm * (slow_L_loss / CNslow + NforM) / slow_L_loss);
   }
 

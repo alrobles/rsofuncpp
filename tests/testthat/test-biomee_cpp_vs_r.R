@@ -4,9 +4,9 @@
 # to it (biomee_cpp_ready() == TRUE). This file unit-tests the ported pieces
 # against base-R reimplementations and runs a full-model comparison using
 # rsofun snapshot tolerances (NOT the P-model 1e-10).  A known, transient
-# deviation in output_annual_tile$Density remains around years 39-50 of the
-# example spin-up and is documented in helper-biomee-compare.R; resolving it
-# to 1e-5 is pending.
+# deviation in output_annual_tile$Density remains at year 54 of the example
+# spin-up and is documented in helper-biomee-compare.R; resolving it to 1e-5
+# requires emulating Fortran real32 arithmetic across the BiomeE core.
 
 # ---- Reference reimplementations of the ported equations ------------------
 
@@ -173,7 +173,8 @@ test_that("run_biomee_cpp_bysite matches the R reference once implemented", {
   # Fortran core is single precision and the example spins up 250 years.
   # The tolerances intentionally allow a transient deviation in
   # output_annual_tile$Density (see helper-biomee-compare.R); resolving this
-  # to 1e-5 is pending.
+  # to 1e-5 requires emulating Fortran real32 arithmetic across the BiomeE
+  # core.
   expect_biomee_lu_equal(got$data, ref$data,
                          tol = .biomee_default_tol,
                          info = "cpp_vs_r")

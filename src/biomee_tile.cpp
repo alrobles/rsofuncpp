@@ -218,7 +218,7 @@ void VegetationTile::relayer() {
     it->layer = L;
     if (L == 1) it->firstlayer = 1;
     if (L < NLAYERS_MAX &&
-        it->layerfrac() > layer_vegn_cover - frac + eps) {
+        it->layerfrac() > layer_vegn_cover - frac) {
       const double fraction = (layer_vegn_cover - frac) / it->layerfrac();
       split_cohort(it, fraction);
       ++L;
