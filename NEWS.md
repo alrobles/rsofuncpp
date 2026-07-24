@@ -1,5 +1,18 @@
-# rsofuncpp 0.1.0
+# rsofuncpp 0.1.0 (development)
 
+* Add `calib_sofun()` dispatcher with `method = "GenSA"` and optional
+  `method = "BayesianTools"`, using pure-R cost functions
+  `cost_rmse_pmodel()` and `cost_likelihood_pmodel()`.
+* Input validation with `checkmate` in `run_pmodel_bysite()`,
+  `runread_pmodel()`, `cost_rmse_pmodel()`, `cost_likelihood_pmodel()`
+  and `calib_sofun()`.
+* Bundle BiomeE example drivers and validation data
+  (`biomee_p_model_drivers`, `biomee_validation`, etc.).
+* GitHub Actions workflows for `R-CMD-check` (Ubuntu, macOS, Windows),
+  `test-coverage`, and `pkgdown`.
+* Add `cran-comments.md` and refine `DESCRIPTION` for CRAN preflight.
+* Stan calibration design in `inst/stan/README.md` and skeleton
+  `inst/stan/pmodel_calibration.stan`.
 * C++17 time-series P-model backend `run_pmodel_cpp_bysite()` and
   `runread_pmodel_cpp()` (Rcpp export `run_pmodel_cpp_bysite_impl()`),
   porting the pure-R reference `.run_pmodel_r_bysite()` (solar, water
