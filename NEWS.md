@@ -1,5 +1,11 @@
 # rsofuncpp 0.1.0 (development)
 
+* Add technical note `inst/notes/stan-external-cpp-feasibility.md` summarising
+  the investigation into calling the C++17 BiomeE/P-model core from
+  `cmdstan` / `cmdstanr`.  The conclusion is that a plain external C++ wrapper
+  works only for `generated quantities`; for HMC sampling the model must either
+  be rewritten in Stan, templated with `stan::math` types, or supplied with
+  manual reverse-mode gradients.
 * Implement and validate `gs_leuning` photosynthesis and LULUC transitions in
   the C++17 BiomeE core. `src/biomee_gpp_soil.cpp` dispatches between P-model
   (`pt == 1`) and `gs_leuning` (`pt != 1`) daily photosynthesis, using the
