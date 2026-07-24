@@ -1,0 +1,4 @@
+*.tar.gz
+*.Rcheck/
+check.log
+.Rproj.user
