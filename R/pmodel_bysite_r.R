@@ -985,13 +985,23 @@
     do_daily_reporting = TRUE
   )
 
-  # Compute tc_home (mean annual temperature)
+  # Compute tc_home: mean of the yearly warmest-month mean of daily tmax.
   if (!is.null(site_info$tc_home) && !is.na(site_info$tc_home)) {
     tc_home <- as.numeric(site_info$tc_home)
   } else {
-    years_idx <- rep(rep(seq_len(nyeartrend), each = ndayyear), length.out = n)
-    tc_home <- mean(tapply(forcing$tmax, years_idx, max, na.rm = TRUE) +
-                    tapply(forcing$tmin, years_idx, min, na.rm = TRUE)) / 2.0
+    year  <- as.numeric(format(forcing$date, "%Y"))
+    month <- as.numeric(format(forcing$date, "%m"))
+    monthly_tmax <- stats::aggregate(
+      x   = forcing$tmax,
+      by  = list(year = year, month = month),
+      FUN = function(x) if (all(is.na(x))) NA_real_ else mean(x, na.rm = TRUE)
+    )
+    yearly_tmax <- stats::aggregate(
+      x   = monthly_tmax$x,
+      by  = list(year = monthly_tmax$year),
+      FUN = function(x) if (all(is.na(x))) NA_real_ else max(x, na.rm = TRUE)
+    )
+    tc_home <- if (all(is.na(yearly_tmax$x))) 25.0 else mean(yearly_tmax$x, na.rm = TRUE)
   }
 
   # Assemble forcing matrix in Fortran column order
