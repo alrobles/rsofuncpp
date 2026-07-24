@@ -5,6 +5,8 @@ DATA_DIR="$2"
 
 set -euo pipefail
 
+export FLUXDATAKIT_DATA="${DATA_DIR}/rsofun_driver_data_v3.4.2.rds"
+
 cd "${REPO}"
 
 cat > /tmp/install_rsofun.R <<'EOF'
