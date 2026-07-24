@@ -1,0 +1,9 @@
+# Raw FluxDataKit data files are not tracked in git (downloaded separately)
+*.rds
+*.tar.gz
+*.tar
+
+# Slurm log files
+*.log
+*.err
+*.out
