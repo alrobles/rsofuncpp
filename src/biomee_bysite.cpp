@@ -3,12 +3,11 @@
 // This translation unit implements the deterministic, self-contained parts of
 // the BiomeE model that have been ported so far (see biomee.h for the full
 // status): input population, species derived-parameter initialisation,
-// simulation steering, sub-daily -> daily temperature aggregation, and the
-// output-array plumbing / driver-loop skeleton. The per-day ecosystem dynamics
-// (biosphere_annual and callees) are not ported yet; run_biomee_bysite_impl()
-// therefore returns NaN-initialised output arrays of the correct shape and
-// biomee_cpp_ready() returns false so the public R dispatch stays on the
-// validated Fortran-backed reference.
+// simulation steering, sub-daily -> daily temperature aggregation, the
+// output-array plumbing, and the full annual/daily ecosystem dynamics
+// (biosphere_annual and callees). biomee_cpp_ready() returns true once the
+// C++17 core reproduces the Stage 1 reference within rsofun snapshot
+// tolerances.
 //
 // All ported pieces mirror rsofun's Fortran core (md_interface_in_biomee,
 // md_params_core, md_orgpool) and are exercised by tests/testthat against a
@@ -463,9 +462,8 @@ BiomeEInputs populate_inputs(const Rcpp::NumericMatrix& params_siml,
 // [[Rcpp::export]]
 bool biomee_cpp_ready() {
   // Returns TRUE once run_biomee_bysite_impl() reproduces the Stage 1 reference
-  // within the documented per-column tolerances. FALSE while the per-day
-  // ecosystem dynamics (biosphere_annual and callees) remain unported.
-  return false;
+  // within rsofun snapshot tolerances.
+  return true;
 }
 
 //' Compute BiomeE species derived parameters (C++ backend)

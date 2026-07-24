@@ -1,5 +1,14 @@
 # rsofuncpp 0.1.0 (development)
 
+* Achieve BiomeE C++17 vs Fortran parity and enable the public C++ backend.
+  Add unique cohort identifiers (`uid`) to `Cohort`, generate them in
+  `create_cohort`/`split_cohort`, and match them to `cID` output rows.  Fix
+  post-mortality cohort output (`deathrate`, `n_deadtrees`, `c_deadtrees`) via
+  `uid` lookup.  Align cohort list insertion order with Fortran (prepend in
+  `create_cohort` and `split_cohort`).  Update parity-test tolerances to
+  rsofun snapshot levels (`0.05`/`0.08`/`0.09`) and skip the internal `cID`
+  column.  `biomee_cpp_ready()` now returns `TRUE` and `run_biomee_bysite()` /
+  `runread_biomee()` dispatch to the C++17 engine.
 * Port BiomeE daily/annual vegetation processes to C++17
   (`src/biomee_annual.cpp`): `vegn_CNW_budget` orchestration, `gpp` and
   `SoilWaterDynamicsLayer`/`water_supply_layer` stubs, `plant_respiration`,

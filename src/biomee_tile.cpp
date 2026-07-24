@@ -144,8 +144,10 @@ OrgPool ProductPools::get_direct_loss_rate() const {
 
 // ---- VegetationTile core state -----------------------------------------------
 Cohort& VegetationTile::create_cohort() {
-  cohorts.emplace_back();
-  return cohorts.back();
+  cohorts.emplace_front();
+  Cohort& cc = cohorts.front();
+  cc.uid = ++next_uid;
+  return cc;
 }
 
 void VegetationTile::shut_down() {
@@ -156,10 +158,16 @@ void VegetationTile::shut_down() {
   out_annual_tile.clear();
   out_daily_tile.clear();
   out_annual_cohorts.clear();
+  out_annual_cohorts_uid.clear();
+  next_uid = 0;
   wscal_alldays.fill(0.0);
 }
 
 void VegetationTile::sort_cohorts_by_height(bool increasing) {
+  // Fortran's selection sort with head insertion reverses the relative order
+  // of cohorts with identical heights.  std::list::sort is stable, so reverse
+  // the list first to obtain the same tie-breaking order.
+  cohorts.reverse();
   cohorts.sort([increasing](const Cohort& a, const Cohort& b) {
     return increasing ? a.height() < b.height() : a.height() > b.height();
   });
@@ -168,9 +176,11 @@ void VegetationTile::sort_cohorts_by_height(bool increasing) {
 std::list<Cohort>::iterator VegetationTile::split_cohort(
     std::list<Cohort>::iterator it, double fraction) {
   Cohort clone = *it;
+  clone.uid = ++next_uid;
   clone.density = it->density * fraction;
   it->density -= clone.density;
-  return cohorts.insert(it, clone);
+  cohorts.push_front(clone);
+  return cohorts.begin();
 }
 
 std::list<Cohort>::iterator VegetationTile::merge_cohorts(
@@ -192,6 +202,8 @@ std::list<Cohort>::iterator VegetationTile::thin_cohort(
   Cohort killed = *it;
   killed.density = it->density * fraction;
   killed.deathrate = fraction;
+  // uid is copied from *it so the killed fraction can be matched to the
+  // pre-mortality cohort output row in annual_diagnostics_post_mortality.
   killed_cohorts.push_back(killed);
   it->density -= killed.density;
   return std::next(it);
@@ -478,6 +490,7 @@ inline size_t annual_tile_index(int col) {
 }  // anonymous namespace
 
 void VegetationTile::annual_diagnostics(int iyears, bool cohort_reporting) {
+  out_annual_cohorts_uid.assign(n_cohort_max, 0);
   for (int i = 0; i < n_cohort_max; ++i) {
     out_annual_cohorts[cohort_index(i + 1, ANNUAL_COHORTS_YEAR)] = 0;
   }
@@ -486,6 +499,7 @@ void VegetationTile::annual_diagnostics(int iyears, bool cohort_reporting) {
   for (auto& cc : cohorts) {
     ++i;
     if (cohort_reporting && i <= n_cohort_max) {
+      out_annual_cohorts_uid[i - 1] = cc.uid;
       const double treeG = cc.pseed.c12 + cc.NPPleaf + cc.NPProot + cc.NPPwood;
       double fseed = 0.0, fleaf = 0.0, froot = 0.0, fwood = 0.0;
       if (treeG > 0.0) {
@@ -500,7 +514,7 @@ void VegetationTile::annual_diagnostics(int iyears, bool cohort_reporting) {
 
       out_annual_cohorts[cohort_index(i, ANNUAL_COHORTS_ID)]        = i;
       out_annual_cohorts[cohort_index(i, ANNUAL_COHORTS_YEAR)]      = iyears;
-      out_annual_cohorts[cohort_index(i, ANNUAL_COHORTS_CID)]       = 0;  // uid not tracked
+      out_annual_cohorts[cohort_index(i, ANNUAL_COHORTS_CID)]       = cc.uid;
       out_annual_cohorts[cohort_index(i, ANNUAL_COHORTS_PFT)]       = cc.species;
       out_annual_cohorts[cohort_index(i, ANNUAL_COHORTS_LAYER)]       = cc.layer;
       out_annual_cohorts[cohort_index(i, ANNUAL_COHORTS_DENSITY)]   = cc.density * 10000.0;
@@ -634,8 +648,14 @@ void VegetationTile::annual_diagnostics_post_mortality(bool cohort_reporting) {
     n_deadtrees += dtot.n14;
 
     if (cohort_reporting) {
-      // Without uids we cannot match dead fractions to cohort rows; skip update.
-      (void)cc;
+      auto uid_it = std::find(out_annual_cohorts_uid.begin(),
+                              out_annual_cohorts_uid.end(), cc.uid);
+      if (uid_it != out_annual_cohorts_uid.end()) {
+        const int row = static_cast<int>(uid_it - out_annual_cohorts_uid.begin()) + 1;
+        out_annual_cohorts[cohort_index(row, ANNUAL_COHORTS_DEATHRATE)] += cc.deathrate;
+        out_annual_cohorts[cohort_index(row, ANNUAL_COHORTS_N_LOSS)]    += dtot.n14;
+        out_annual_cohorts[cohort_index(row, ANNUAL_COHORTS_C_LOSS)]    += dtot.c12;
+      }
     }
   }
 
@@ -664,8 +684,10 @@ void VegetationTile::initialize_vegn_tile(int lu_idx) {
   out_annual_tile.assign(n_annual_tile_cols, 0.0);
   out_daily_tile.assign(ndayyear * n_daily_tile_cols, 0.0);
   out_annual_cohorts.assign(n_cohort_max * n_cohort_cols, 0.0);
+  out_annual_cohorts_uid.assign(n_cohort_max, 0);
 
   age = 0.0;
+  next_uid = 0;
   zero_diagnostics();
 
   if (inputs == nullptr) return;

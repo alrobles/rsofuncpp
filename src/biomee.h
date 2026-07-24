@@ -535,6 +535,7 @@ struct CommonFluxes {
 // ---- Cohort state (md_cohort) ---------------------------------------------
 struct Cohort {
   // Metadata
+  int uid         = 0;   // unique cohort identifier (matches Fortran it%uid())
   int layer       = 1;
   int firstlayer  = 0;
   int species     = 1;
@@ -731,6 +732,9 @@ struct VegetationTile {
   std::vector<double> out_annual_tile;   // n_annual_tile_cols
   std::vector<double> out_daily_tile;    // ndayyear * n_daily_tile_cols
   std::vector<double> out_annual_cohorts; // n_cohort_max * n_cohort_cols
+  std::vector<int>   out_annual_cohorts_uid; // n_cohort_max, for post-mortality matching
+
+  int next_uid = 0;  // monotonic cohort uid generator
 
   // --- Methods ---
   void set_inputs(const BiomeEInputs* in) { inputs = in; }
@@ -847,9 +851,8 @@ void vegn_reproduction(VegetationTile& vegn);
 
 // ---- Planned single-site entry point --------------------------------------
 // Fills the four output arrays (row-major, C-order per the layouts above) for
-// a single-site run. Currently initialises them to NaN and runs the steering
-// driver loop; the per-year ecosystem dynamics are not ported yet, so the
-// returned arrays are placeholders (biomee_cpp_ready() == false).
+// a single-site run. Implements the full C++17 BiomeE core (steering loop plus
+// biosphere_annual and callees).
 void run_biomee_bysite_core(const BiomeEInputs& in,
                             int n_daily,
                             int n_annual,
