@@ -21,19 +21,20 @@
   snapshot tests, which allow up to 0.04/0.085 relative for nitrogen fluxes).
 * BiomeE Stage 2 C++17/Rcpp backend scaffold. Adds the C++17 data model in
   `src/biomee.h` (mirroring `md_interface_in_biomee`, `md_params_core`,
-  `md_orgpool`, `md_cohort`) and the deterministic, self-contained pieces of
-  the core: input population, species derived-parameter initialisation
-  (`init_pft_data` / `init_derived_species_data`), simulation steering
-  (`get_steering` / `get_cycleyear`), sub-daily to daily aggregation, and the
-  output-array plumbing / year-driver loop. Exposes the public wrappers
-  `run_biomee_cpp_bysite()` and `runread_biomee_cpp()` (base R + `checkmate`)
-  in `R/run_biomee_bysite_cpp.R`; `run_biomee_bysite()` / `runread_biomee()`
-  dispatch to them once `biomee_cpp_ready()` is `TRUE`. The per-day ecosystem
-  dynamics (`biosphere_annual` and callees: GPP, soil water, allocation,
-  mortality, reproduction, soil biogeochemistry, LULUC) are not ported yet, so
-  `biomee_cpp_ready()` stays `FALSE` and the public API still dispatches to the
-  validated Stage 1 Fortran-backed reference; `run_biomee_bysite_impl()`
-  returns correctly-shaped NaN placeholder arrays.
+  `md_orgpool`, `md_cohort`, `md_interface_out_biomee`) and the
+  deterministic, self-contained pieces of the core: input population, species
+  derived-parameter initialisation (`init_pft_data` /
+  `init_derived_species_data`), simulation steering (`get_steering` /
+  `get_cycleyear`), sub-daily to daily aggregation, and the output-array
+  plumbing / year-driver loop.
+* Port the `VegetationTile`, `LuTile` and `AggregatedTile` data structures
+  (`src/biomee_tile.cpp` and `src/biomee_aggregated.cpp`), including cohort
+  create/merge/relayer/reduce/thin bookkeeping, pool aggregation, daily and
+  annual diagnostics, and the `biosphere_annual()` driver skeleton. The per-step
+  physiological processes (`vegn_CNW_budget`, `vegn_phenology`, `vegn_growth_EW`,
+  mortality, reproduction, soil biogeochemistry, LULUC transitions) are still
+  stubs; `biomee_cpp_ready()` stays `FALSE` and the public API still dispatches
+  to the validated Stage 1 Fortran-backed reference.
 * Add `tests/testthat/test-biomee_cpp_vs_r.R`: unit tests for the ported
   deterministic pieces against base-R reimplementations of the same equations
   (species derived params match to ~1e-9; steering exact) plus output-shape

@@ -49,6 +49,7 @@
 
 #include <array>
 #include <cmath>
+#include <list>
 #include <string>
 #include <vector>
 
@@ -61,6 +62,158 @@ constexpr int n_annual_tile_cols = 61;
 constexpr int n_cohort_cols      = 35;
 constexpr int n_cohort_max       = 50;  // out_max_cohorts
 constexpr int n_aggregated_cols  = 71;
+
+// ---- Output column indices (md_interface_out_biomee) ----------------------
+
+// Daily tile output columns (nvars_daily_tile = 36)
+constexpr int DAILY_TILE_YEAR         =  1;
+constexpr int DAILY_TILE_DOY          =  2;
+constexpr int DAILY_TILE_TK           =  3;
+constexpr int DAILY_TILE_PRCP         =  4;
+constexpr int DAILY_TILE_SOIL_W       =  5;
+constexpr int DAILY_TILE_TRSP         =  6;
+constexpr int DAILY_TILE_EVAP         =  7;
+constexpr int DAILY_TILE_RUNOFF       =  8;
+constexpr int DAILY_TILE_WS1          =  9;
+constexpr int DAILY_TILE_WS2          = 10;
+constexpr int DAILY_TILE_WS3          = 11;
+constexpr int DAILY_TILE_LAI          = 12;
+constexpr int DAILY_TILE_NPP          = 13;
+constexpr int DAILY_TILE_GPP          = 14;
+constexpr int DAILY_TILE_RESP         = 15;
+constexpr int DAILY_TILE_RH          = 16;
+constexpr int DAILY_TILE_NSC          = 17;
+constexpr int DAILY_TILE_SEED_C       = 18;
+constexpr int DAILY_TILE_LEAF_C      = 19;
+constexpr int DAILY_TILE_ROOT_C       = 20;
+constexpr int DAILY_TILE_SWC         = 21;
+constexpr int DAILY_TILE_HWC         = 22;
+constexpr int DAILY_TILE_NSN         = 23;
+constexpr int DAILY_TILE_SEED_N      = 24;
+constexpr int DAILY_TILE_LEAF_N       = 25;
+constexpr int DAILY_TILE_ROOT_N       = 26;
+constexpr int DAILY_TILE_SW_N        = 27;
+constexpr int DAILY_TILE_HW_N        = 28;
+constexpr int DAILY_TILE_MCRB_C      = 29;
+constexpr int DAILY_TILE_FASTSOM     = 30;
+constexpr int DAILY_TILE_SLOWSOM     = 31;
+constexpr int DAILY_TILE_MCRB_N       = 32;
+constexpr int DAILY_TILE_FS_N        = 33;
+constexpr int DAILY_TILE_SL_N        = 34;
+constexpr int DAILY_TILE_INORG_N      = 35;
+constexpr int DAILY_TILE_N_UPTK      = 36;
+
+// Annual cohort output columns (nvars_annual_cohorts = 35)
+constexpr int ANNUAL_COHORTS_ID           =  1;
+constexpr int ANNUAL_COHORTS_YEAR         =  2;
+constexpr int ANNUAL_COHORTS_CID          =  3;
+constexpr int ANNUAL_COHORTS_PFT           =  4;
+constexpr int ANNUAL_COHORTS_LAYER         =  5;
+constexpr int ANNUAL_COHORTS_DENSITY       =  6;
+constexpr int ANNUAL_COHORTS_FLAYER        =  7;
+constexpr int ANNUAL_COHORTS_DBH           =  8;
+constexpr int ANNUAL_COHORTS_DDBH          =  9;
+constexpr int ANNUAL_COHORTS_HEIGHT        = 10;
+constexpr int ANNUAL_COHORTS_AGE           = 11;
+constexpr int ANNUAL_COHORTS_BA           = 12;
+constexpr int ANNUAL_COHORTS_DBA          = 13;
+constexpr int ANNUAL_COHORTS_ACROWN       = 14;
+constexpr int ANNUAL_COHORTS_ALEAF        = 15;
+constexpr int ANNUAL_COHORTS_NCS          = 16;
+constexpr int ANNUAL_COHORTS_NSN          = 17;
+constexpr int ANNUAL_COHORTS_SEED_C       = 18;
+constexpr int ANNUAL_COHORTS_LEAF_C       = 19;
+constexpr int ANNUAL_COHORTS_ROOT_C       = 20;
+constexpr int ANNUAL_COHORTS_SW_C         = 21;
+constexpr int ANNUAL_COHORTS_HW_C         = 22;
+constexpr int ANNUAL_COHORTS_TREEG        = 23;
+constexpr int ANNUAL_COHORTS_FSEED        = 24;
+constexpr int ANNUAL_COHORTS_FLEAF        = 25;
+constexpr int ANNUAL_COHORTS_FROOT        = 26;
+constexpr int ANNUAL_COHORTS_FWOOD        = 27;
+constexpr int ANNUAL_COHORTS_NPP          = 28;
+constexpr int ANNUAL_COHORTS_GPP          = 29;
+constexpr int ANNUAL_COHORTS_RESP         = 30;
+constexpr int ANNUAL_COHORTS_N_UPTK       = 31;
+constexpr int ANNUAL_COHORTS_N_FIX        = 32;
+constexpr int ANNUAL_COHORTS_DEATHRATE    = 33;
+constexpr int ANNUAL_COHORTS_N_LOSS       = 34;
+constexpr int ANNUAL_COHORTS_C_LOSS       = 35;
+
+// Annual tile output columns (nvars_annual_tile = 61)
+constexpr int ANNUAL_TILE_YEAR             =  1;
+constexpr int ANNUAL_TILE_CAI              =  2;
+constexpr int ANNUAL_TILE_LAI              =  3;
+constexpr int ANNUAL_TILE_DENSITY           =  4;
+constexpr int ANNUAL_TILE_DBH               =  5;
+constexpr int ANNUAL_TILE_DENSITY12         =  6;
+constexpr int ANNUAL_TILE_DBH12             =  7;
+constexpr int ANNUAL_TILE_QMD12             =  8;
+constexpr int ANNUAL_TILE_NPP               =  9;
+constexpr int ANNUAL_TILE_GPP               = 10;
+constexpr int ANNUAL_TILE_RESP              = 11;
+constexpr int ANNUAL_TILE_RH                = 12;
+constexpr int ANNUAL_TILE_PRCP              = 13;
+constexpr int ANNUAL_TILE_SOIL_W            = 14;
+constexpr int ANNUAL_TILE_TRSP              = 15;
+constexpr int ANNUAL_TILE_EVAP              = 16;
+constexpr int ANNUAL_TILE_RUNOFF            = 17;
+constexpr int ANNUAL_TILE_PLANT_C           = 18;
+constexpr int ANNUAL_TILE_SOIL_C            = 19;
+constexpr int ANNUAL_TILE_TOT_C             = 20;
+constexpr int ANNUAL_TILE_PLANT_N           = 21;
+constexpr int ANNUAL_TILE_SOIL_N            = 22;
+constexpr int ANNUAL_TILE_TOT_N             = 23;
+constexpr int ANNUAL_TILE_NS_C              = 24;
+constexpr int ANNUAL_TILE_SEED_C            = 25;
+constexpr int ANNUAL_TILE_LEAF_C            = 26;
+constexpr int ANNUAL_TILE_ROOT_C            = 27;
+constexpr int ANNUAL_TILE_SW_C              = 28;
+constexpr int ANNUAL_TILE_HW_C              = 29;
+constexpr int ANNUAL_TILE_NSN               = 30;
+constexpr int ANNUAL_TILE_SEED_N            = 31;
+constexpr int ANNUAL_TILE_LEAF_N            = 32;
+constexpr int ANNUAL_TILE_ROOT_N            = 33;
+constexpr int ANNUAL_TILE_SW_N              = 34;
+constexpr int ANNUAL_TILE_HW_N              = 35;
+constexpr int ANNUAL_TILE_MCRB_C            = 36;
+constexpr int ANNUAL_TILE_FASTSOM           = 37;
+constexpr int ANNUAL_TILE_SLOWSOM           = 38;
+constexpr int ANNUAL_TILE_MCRB_N            = 39;
+constexpr int ANNUAL_TILE_FS_N              = 40;
+constexpr int ANNUAL_TILE_SL_N              = 41;
+constexpr int ANNUAL_TILE_INORG_N           = 42;
+constexpr int ANNUAL_TILE_N_FIX             = 43;
+constexpr int ANNUAL_TILE_N_UPTK            = 44;
+constexpr int ANNUAL_TILE_NYRMIN            = 45;
+constexpr int ANNUAL_TILE_NP2S              = 46;
+constexpr int ANNUAL_TILE_NLOSS             = 47;
+constexpr int ANNUAL_TILE_TOTSEED_C         = 48;
+constexpr int ANNUAL_TILE_TOTSEED_N         = 49;
+constexpr int ANNUAL_TILE_SEEDLING_C        = 50;
+constexpr int ANNUAL_TILE_SEEDLING_N        = 51;
+constexpr int ANNUAL_TILE_MAX_AGE           = 52;
+constexpr int ANNUAL_TILE_MAX_VOLUME        = 53;
+constexpr int ANNUAL_TILE_MAX_DBH           = 54;
+constexpr int ANNUAL_TILE_NPP_L             = 55;
+constexpr int ANNUAL_TILE_NPP_W             = 56;
+constexpr int ANNUAL_TILE_DEADTREES_N       = 57;
+constexpr int ANNUAL_TILE_DEADTREES_C       = 58;
+constexpr int ANNUAL_TILE_M_TURNOVER        = 59;
+constexpr int ANNUAL_TILE_C_TURNOVER_TIME   = 60;
+constexpr int ANNUAL_TILE_LU_FRACTION       = 61;
+
+// Aggregated tile output columns (nvars_aggregated_out = 71)
+constexpr int AGGREGATED_TILE_PROD_POOL_1_C          = n_annual_tile_cols + 1;
+constexpr int AGGREGATED_TILE_PROD_POOL_1_N          = n_annual_tile_cols + 2;
+constexpr int AGGREGATED_TILE_PROD_POOL_2_C          = n_annual_tile_cols + 3;
+constexpr int AGGREGATED_TILE_PROD_POOL_2_N          = n_annual_tile_cols + 4;
+constexpr int AGGREGATED_TILE_ANNUAL_PROD_LOSS_0_C   = n_annual_tile_cols + 5;
+constexpr int AGGREGATED_TILE_ANNUAL_PROD_LOSS_0_N   = n_annual_tile_cols + 6;
+constexpr int AGGREGATED_TILE_ANNUAL_PROD_LOSS_1_C   = n_annual_tile_cols + 7;
+constexpr int AGGREGATED_TILE_ANNUAL_PROD_LOSS_1_N   = n_annual_tile_cols + 8;
+constexpr int AGGREGATED_TILE_ANNUAL_PROD_LOSS_2_C   = n_annual_tile_cols + 9;
+constexpr int AGGREGATED_TILE_ANNUAL_PROD_LOSS_2_N   = n_annual_tile_cols + 10;
 
 // ---- Physical / structural constants (md_params_core, md_interface_in) ----
 constexpr int    ndayyear     = 365;
@@ -82,6 +235,10 @@ constexpr std::array<int, nmonth> ndaymonth = {31, 28, 31, 30, 31, 30,
 constexpr double kfFEC        = 2.04;      // umol/J (flux to energy conversion)
 constexpr double kPo          = 101325.0;  // standard atmosphere, Pa
 constexpr double kG           = 9.80665;   // gravitational acceleration, m/s2
+constexpr double kL           = 0.0065;    // temperature lapse rate, K/m
+constexpr double kMa          = 28.963;   // molecular weight of dry air, g/mol
+constexpr double kTo          = 298.15;   // base temperature, K
+constexpr double kR           = 8.31446262;// universal gas constant, J/mol/K
 constexpr double c_molmass    = 12.0107;   // g C / mol C
 constexpr double n_molmass    = 14.0067;   // g N / mol N
 constexpr double H2OLv0       = 2.501e6;   // latent heat H2O, J/kg
@@ -89,6 +246,13 @@ constexpr double DENS_H2O     = 1000.0;    // kg m-3
 constexpr double mol_CO2      = 44.00995e-3; // molar mass of CO2, kg
 constexpr double eps          = 9.999e-6;  // numerical imprecision allowed
 constexpr double dummy        = -9999.0;   // arbitrary dummy value
+
+// Vegetation tile constants (md_vegetation_tile_biomee)
+constexpr int    NLAYERS_MAX        = 9;       // max canopy layers
+constexpr double layer_vegn_cover   = 1.0;       // max vegetation cover per layer
+constexpr double mindensity         = 0.25e-4; // minimum cohort density
+constexpr double CN0metabolicL      = 15.0;
+constexpr double CN0structuralL     = 40.0;
 
 // Photosynthesis / mortality method codes (see build_params_siml).
 enum class PhotosynthMethod { gs_leuning = 1, pmodel = 2 };
@@ -433,6 +597,31 @@ struct Cohort {
   void init_bl_br();
 };
 
+// ---- Damp-ended forcing holder (md_vegetation_tile_biomee) -----------------
+struct DampendedForcing {
+  bool initialized = true;
+  double co2  = 0.0;
+  double vpd  = 0.0;
+  double temp = 0.0;
+  double patm = 0.0;
+  double par  = 0.0;
+};
+
+// ---- Product pools for LULUC harvests (md_product_pools) --------------------
+struct ProductPools {
+  static constexpr int n_product_pools = 2;
+  std::array<OrgPool, n_product_pools> product_pool;
+  // losses from each pool (n_product_pools) plus direct LUC loss.
+  std::array<OrgPool, n_product_pools + 1> product_loss;
+  static constexpr std::array<double, n_product_pools> e_fold_pp = {2.0, 20.0};
+  static constexpr std::array<double, n_product_pools> fraction_pp = {0.375, 0.375};
+
+  void update(const OrgPool& products);
+  OrgPool get_pool(int i) const;
+  OrgPool get_loss_rates(int i) const;
+  OrgPool get_direct_loss_rate() const;
+};
+
 // ---- Aggregate input container --------------------------------------------
 struct BiomeEInputs {
   ParamsSiml                 params_siml;
@@ -454,7 +643,156 @@ struct BiomeEInputs {
   double step_seconds  = secs_per_day;
 };
 
-// ---- Free functions (md_params_core) --------------------------------------
+// ---- Vegetation tile data model (md_vegetation_tile_biomee) ----------------
+struct VegetationTile {
+  const BiomeEInputs* inputs = nullptr;
+
+  // Tile metadata
+  int lu_index = 1;
+  double age = 0.0;
+
+  // Cohort container (stable iterators allow relayer/merge in place).
+  std::list<Cohort> cohorts;
+  std::list<Cohort> killed_cohorts;
+
+  // Aggregated canopy/tile variables
+  double density    = 0.0;
+  double LAI        = 0.0;
+  double CAI        = 0.0;
+  double DBH        = 0.0;
+  double density12  = 0.0;
+  double DBH12      = 0.0;
+  double QMD12      = 0.0;
+  double MaxAge     = 0.0;
+  double MaxVolume  = 0.0;
+  double MaxDBH     = 0.0;
+  double NPPL       = 0.0;
+  double NPPW       = 0.0;
+
+  // Aggregated organ pools (kg C,N m-2 tile)
+  OrgPool pleaf, proot, psapw, pwood, pseed, plabl;
+
+  // Soil pools (kg C,N m-2 tile)
+  OrgPool psoil_fs, psoil_sl, pmicr, inorg;
+  std::array<double, MAX_LEVELS> wcl = {};
+
+  // Daily / annual forcing/memory
+  DampendedForcing dampen;
+  std::vector<double> dtemp_pvy;   // previous-year daily air temp (degC)
+  std::vector<double> wscal_pvy;   // previous-year daily soil water scaling
+  std::array<double, ndayyear> wscal_alldays = {};
+  double tk_daily = 0.0;
+  double gdd = 0.0;
+  double tk_pheno = 0.0;
+  double tc_soil = 0.0;
+
+  // Annual diagnostics / turnover
+  CommonFluxes daily_fluxes;
+  CommonFluxes annual_fluxes;
+  double annualRh = 0.0;
+  double annualPrcp = 0.0;
+  double annualEvap = 0.0;
+  double annualRoff = 0.0;
+  double dailyRh = 0.0;
+  double dailyPrcp = 0.0;
+  double dailyEvap = 0.0;
+  double dailyRoff = 0.0;
+  double N_P2S_yr = 0.0;
+  double annualN = 0.0;
+  double Nloss_yr = 0.0;
+  double previousN = 0.0;
+  double initialN0 = 0.0;
+  double n_deadtrees = 0.0;
+  double c_deadtrees = 0.0;
+  double m_turnover = 0.0;
+  double totC = 0.0;
+  double totN = 0.0;
+  OrgPool totSeed;
+  OrgPool totNewC;
+
+  // Fast-step tile water / soil fluxes (set by vegn_CNW_budget).
+  double rh = 0.0;
+  double evap = 0.0;
+  double runoff = 0.0;
+  double precp = 0.0;
+
+  // Output buffers (one tile, one year).
+  std::vector<double> out_annual_tile;   // n_annual_tile_cols
+  std::vector<double> out_daily_tile;    // ndayyear * n_daily_tile_cols
+  std::vector<double> out_annual_cohorts; // n_cohort_max * n_cohort_cols
+
+  // --- Methods ---
+  void set_inputs(const BiomeEInputs* in) { inputs = in; }
+
+  void initialize_vegn_tile(int lu_idx);
+  void shut_down();
+
+  int n_cohorts() const { return static_cast<int>(cohorts.size()); }
+  Cohort& create_cohort();
+
+  void sort_cohorts_by_height(bool increasing);
+  std::list<Cohort>::iterator split_cohort(std::list<Cohort>::iterator it,
+                                         double fraction);
+  std::list<Cohort>::iterator merge_cohorts(std::list<Cohort>::iterator c1,
+                                          std::list<Cohort>::iterator c2);
+  std::list<Cohort>::iterator thin_cohort(std::list<Cohort>::iterator it,
+                                        double fraction);
+  void relayer();
+  void reduce();
+  void kill_lowdensity_cohorts();
+
+  void aggregate_pools();
+  void aggregate_cohorts();
+
+  double soilwater() const;
+  double thetaS() const;
+  OrgPool pplant() const;
+  OrgPool psoil() const;
+
+  void zero_daily_diagnostics();
+  void zero_diagnostics();
+  void recover_N_balance();
+  void plant2soil(const OrgPool& loss_coarse, const OrgPool& loss_fine);
+
+  void hourly_diagnostics();
+  void daily_diagnostics(int iyears, int doy, bool daily_reporting);
+  void annual_diagnostics(int iyears, bool cohort_reporting);
+  void annual_diagnostics_post_mortality(bool cohort_reporting);
+};
+
+// ---- Fractional LU tile (md_lu_tile_biomee) --------------------------------
+struct LuTile {
+  VegetationTile vegn;
+  double fraction = 0.0;
+
+  bool non_empty() const { return fraction > 0.0; }
+  void shut_down();
+};
+
+// ---- Aggregated landscape tile (md_aggregated_tile_biomee) -----------------
+struct AggregatedTile {
+  const BiomeEInputs* inputs = nullptr;
+  std::vector<LuTile> tiles;
+  ProductPools prod_pools;
+
+  void set_inputs(const BiomeEInputs* in) { inputs = in; }
+
+  int n_lu() const { return static_cast<int>(tiles.size()); }
+  void initialize();
+  void shut_down();
+
+  OrgPool update_lu_fractions(const std::vector<double>& luc_forcing_year);
+
+  void populate_outarrays(int year,
+                          std::vector<double>& out_annual_aggregated,
+                          std::vector<double>& out_annual_tiles) const;
+  void populate_outcohorts(int year_idx,
+                           std::vector<double>& out_annual_cohorts) const;
+  void populate_outdaily(int day_start,
+                         std::vector<double>& out_daily_tiles) const;
+};
+
+// ---- Free functions (md_params_core + md_biosphere_biomee) ------------------
 int           get_cycleyear(int year, int spinupyears, int recycle);
 SteeringState get_steering(int year, const SteeringParameters& in);
 
@@ -475,6 +813,11 @@ inline double calc_rh_vpd(double vpd, double tc) {
   const double esat = 611.0 * std::exp((17.27 * tc) / (tc + 237.3));
   return 1.0 - (vpd / esat);
 }
+
+// ---- Annual ecosystem dynamics driver (md_biosphere_biomee) ----------------
+void biosphere_annual(const SteeringState& st,
+                      const std::vector<ClimateStep>& climate,
+                      VegetationTile& vegn);
 
 // ---- Planned single-site entry point --------------------------------------
 // Fills the four output arrays (row-major, C-order per the layouts above) for
