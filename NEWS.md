@@ -1,5 +1,13 @@
 # rsofuncpp 0.1.0
 
+* C++17 time-series P-model backend `run_pmodel_cpp_bysite()` and
+  `runread_pmodel_cpp()` (Rcpp export `run_pmodel_cpp_bysite_impl()`),
+  porting the pure-R reference `.run_pmodel_r_bysite()` (solar, water
+  balance, gpp, isotope tracking, soil temperature, daily diagnostics and
+  the spinup/recycle year-doy driver loop) to C++ with machine-precision
+  parity against `run_pmodel_r_bysite()` on the bundled `p_model_drivers`.
+* Rename `src/pmodel.hpp` to `src/pmodel.h` (CRAN-recognised header
+  extension); it now also backs the time-series kernel.
 * Public P-model API `run_pmodel_bysite()` and `runread_pmodel()` matching
   `rsofun::run_pmodel_f_bysite()` / `runread_pmodel_f()` signatures and
   output columns.

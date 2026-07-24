@@ -29,6 +29,34 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// run_pmodel_cpp_bysite_impl
+Rcpp::DataFrame run_pmodel_cpp_bysite_impl(Rcpp::NumericMatrix force_mat, double lat, double elv, double whc, Rcpp::NumericVector par, double tc_home, bool in_ppfd, double fpc_grid_prescr, bool c3, bool c4, bool grass, bool tree, int spinupyears, int recycle, bool do_spinup, int runyears, Rcpp::DateVector date, Rcpp::NumericVector year_dec);
+RcppExport SEXP _rsofuncpp_run_pmodel_cpp_bysite_impl(SEXP force_matSEXP, SEXP latSEXP, SEXP elvSEXP, SEXP whcSEXP, SEXP parSEXP, SEXP tc_homeSEXP, SEXP in_ppfdSEXP, SEXP fpc_grid_prescrSEXP, SEXP c3SEXP, SEXP c4SEXP, SEXP grassSEXP, SEXP treeSEXP, SEXP spinupyearsSEXP, SEXP recycleSEXP, SEXP do_spinupSEXP, SEXP runyearsSEXP, SEXP dateSEXP, SEXP year_decSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type force_mat(force_matSEXP);
+    Rcpp::traits::input_parameter< double >::type lat(latSEXP);
+    Rcpp::traits::input_parameter< double >::type elv(elvSEXP);
+    Rcpp::traits::input_parameter< double >::type whc(whcSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type par(parSEXP);
+    Rcpp::traits::input_parameter< double >::type tc_home(tc_homeSEXP);
+    Rcpp::traits::input_parameter< bool >::type in_ppfd(in_ppfdSEXP);
+    Rcpp::traits::input_parameter< double >::type fpc_grid_prescr(fpc_grid_prescrSEXP);
+    Rcpp::traits::input_parameter< bool >::type c3(c3SEXP);
+    Rcpp::traits::input_parameter< bool >::type c4(c4SEXP);
+    Rcpp::traits::input_parameter< bool >::type grass(grassSEXP);
+    Rcpp::traits::input_parameter< bool >::type tree(treeSEXP);
+    Rcpp::traits::input_parameter< int >::type spinupyears(spinupyearsSEXP);
+    Rcpp::traits::input_parameter< int >::type recycle(recycleSEXP);
+    Rcpp::traits::input_parameter< bool >::type do_spinup(do_spinupSEXP);
+    Rcpp::traits::input_parameter< int >::type runyears(runyearsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::DateVector >::type date(dateSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type year_dec(year_decSEXP);
+    rcpp_result_gen = Rcpp::wrap(run_pmodel_cpp_bysite_impl(force_mat, lat, elv, whc, par, tc_home, in_ppfd, fpc_grid_prescr, c3, c4, grass, tree, spinupyears, recycle, do_spinup, runyears, date, year_dec));
+    return rcpp_result_gen;
+END_RCPP
+}
 // rsofuncpp_ok
 bool rsofuncpp_ok();
 RcppExport SEXP _rsofuncpp_rsofuncpp_ok() {
@@ -42,6 +70,7 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_rsofuncpp_calc_pmodel_cpp", (DL_FUNC) &_rsofuncpp_calc_pmodel_cpp, 9},
+    {"_rsofuncpp_run_pmodel_cpp_bysite_impl", (DL_FUNC) &_rsofuncpp_run_pmodel_cpp_bysite_impl, 18},
     {"_rsofuncpp_rsofuncpp_ok", (DL_FUNC) &_rsofuncpp_rsofuncpp_ok, 0},
     {NULL, NULL, 0}
 };
