@@ -40,4 +40,4 @@ EOF
 Rscript /tmp/install_rsofun.R
 
 cd "${REPO}/inst/benchmarks"
-Rscript rsofun_baseline.R 337 "${DATA_DIR}/rsofun_baseline_results.csv"
+Rscript rsofun_direct_baseline.R 337 "${DATA_DIR}/rsofun_direct_baseline_results.csv"
