@@ -1,5 +1,12 @@
 # rsofuncpp 0.1.0 (development)
 
+* Add tests and example script (`inst/examples/rsofun_doc_pmodel_gpp.R`) that
+  exercise `rsofuncpp` with the daily GPP subset of the `rsofun_doc` data
+  (https://github.com/geco-bern/rsofun_doc, Zenodo 17495564).  The tests are
+  skipped unless `RSOFUN_DOC_DIR` points to a local clone of `rsofun_doc`.  They
+  verify that `runread_pmodel()`, `cost_rmse_pmodel()` and `calib_sofun()` work
+  with the real `rsofun` calibration drivers, and that `GenSA` can improve
+  `kphio` on a five-site subset.
 * Add technical note `inst/notes/stan-external-cpp-feasibility.md` summarising
   the investigation into calling the C++17 BiomeE/P-model core from
   `cmdstan` / `cmdstanr`.  The conclusion is that a plain external C++ wrapper
