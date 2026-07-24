@@ -8,3 +8,5 @@
 ^inst/benchmarks/.*\.pdf$
 ^src/cpp/CMakeLists\.txt$
 ^src/cpp/tests$
+^rsofuncpp_.*\.tar\.gz$
+^rsofuncpp\.Rcheck$

@@ -6,7 +6,6 @@
 
 .c_molmass <- 12.0107
 .kPo <- 101325.0
-.kTo <- 25.0
 .rd_to_vcmax <- 0.015
 
 # Reference implementations of auxiliary functions -------------------------
