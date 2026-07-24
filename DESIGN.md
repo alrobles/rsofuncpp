@@ -517,7 +517,91 @@ multiple platforms):
 
 ---
 
-## 15. First concrete steps
+## 15. Calibration and Bayesian modernization
+
+### 15.1 Current `rsofun` calibration architecture
+
+* `calib_sofun(drivers, obs, settings, ...)` is the dispatcher.
+  * `settings$method == "gensa"` calls `GenSA::GenSA()` on a scalar cost.
+  * `settings$method == "bayesiantools"` builds a `BayesianTools::createBayesianSetup()`
+    and runs `BayesianTools::runMCMC()` with the DEzs sampler.
+* `cost_likelihood_pmodel()` and `cost_likelihood_biomee()` compute a Gaussian
+  log-likelihood of observations given model predictions, with an iid error
+  `err_<target>` per target.
+* `cost_rmse_pmodel()` and `cost_rmse_biomee()` compute RMSE for deterministic
+  (GenSA) optimization.
+* The cost functions currently depend on `dplyr`, `tidyr`, and `purrr` to unnest
+  and join nested `obs`/`drivers` data frames. For `rsofuncpp` these must be
+  rewritten in base R so that `rsofuncpp` does not import the tidyverse.
+
+### 15.2 Why `BayesianTools` is a modernization target
+
+* `BayesianTools` is maintenance-heavy and pulls `DHARMa`, `coda`, `numDeriv`,
+  and other dependencies.
+* The DEzs sampler is robust but slow and does not use gradient information.
+* HMC/NUTS via Stan gives better exploration in the 9–12 dimensional P-model
+  parameter space, richer diagnostics (divergences, treedepth, rhat, ess),
+  and a clear path to hierarchical / partial-pooling extensions.
+
+### 15.3 Proposed Stan integration
+
+Because the P-model likelihood depends on a deterministic simulation, the
+posterior cannot be written entirely inside Stan without a major rewrite. The
+recommended, least-risk path is:
+
+1. **Expose the C++ time-series kernel as a callable function** (e.g.
+   `rsofuncpp::run_pmodel_bysite_matrix(params, forcing, site_info)`). This is
+   the same code used by `run_pmodel_cpp_bysite`, just with a C++ signature that
+   accepts raw `double*` buffers.
+2. **Provide an external C++ log-likelihood** that Stan can link against. The
+   function signature is approximately:
+   ```cpp
+   double pmodel_log_lik(const Eigen::VectorXd& par,
+                         const Eigen::MatrixXd& obs,
+                         const Eigen::MatrixXd& forcing,
+                         const Eigen::VectorXd& site_info);
+   ```
+   It builds `params_modl` from `par`, calls the exposed P-model routine, and
+   sums `normal_lpdf(obs | mod, err)` for each target.
+3. **Generate a tiny Stan model per calibration problem** with `cmdstanr`.
+   The `.stan` file declares the external function and only describes the
+   parameter block and priors:
+   ```stan
+   functions {
+     real pmodel_log_lik(vector par, matrix obs, matrix forcing, vector site_info);
+   }
+   parameters {
+     real<lower=0.04, upper=0.09> kphio;
+     real<lower=0.01, upper=4> err_gpp;
+     // ... other calibrated parameters and errors
+   }
+   model {
+     vector[N_par] par;
+     par[1] = kphio;
+     par[2] = err_gpp;
+     // ...
+     target += pmodel_log_lik(par, obs, forcing, site_info);
+   }
+   ```
+   `cmdstanr::cmdstan_model(..., allow_undefined = TRUE)` links the
+   `rsofuncpp` object or a user-supplied glue file.
+4. **R wrapper `calib_sofun(..., method = "stan")`** collects `drivers` and
+   `obs`, writes the external Stan glue, compiles once per machine, and returns
+   a `CmdStanMCMC` object together with a cleaned parameter summary.
+
+### 15.4 Phased implementation plan
+
+1. Rewrite `cost_rmse_pmodel()` and `cost_likelihood_pmodel()` in base R using
+   `rsofuncpp::runread_pmodel()`. Add parity tests against the pre-computed
+   `rsofun` output.
+2. Reimplement `calib_sofun()` with `GenSA` support and a lightweight parameter
+   builder that no longer depends on `BayesianTools` for the setup phase.
+3. Add `method = "stan"` behind a `Suggests: cmdstanr` dependency once the
+   C++17 time-series P-model backend (`run_pmodel_cpp_bysite`) is solid.
+4. For now, keep `BayesianTools` as a transitional `Suggests` only if needed
+   for strict API compatibility; the long-term default sampler becomes Stan.
+
+## 16. First concrete steps
 
 1. Create package skeleton (`DESCRIPTION`, `NAMESPACE`, `.Rbuildignore`, CI,
    `tests/testthat.R`).
