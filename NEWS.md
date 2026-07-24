@@ -1,5 +1,11 @@
 # rsofuncpp 0.1.0 (development)
 
+* Add technical note `inst/notes/stan-external-cpp-feasibility.md` summarising
+  the investigation into calling the C++17 BiomeE/P-model core from
+  `cmdstan` / `cmdstanr`.  The conclusion is that a plain external C++ wrapper
+  works only for `generated quantities`; for HMC sampling the model must either
+  be rewritten in Stan, templated with `stan::math` types, or supplied with
+  manual reverse-mode gradients.
 * Add consolidated project status report (`inst/notes/project-status.md`) and
   update the `README.md` status table.  The report summarises the P-model and
   BiomeE migration status, merged PRs, quality gates, known pending issues, and
