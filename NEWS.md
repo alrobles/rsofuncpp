@@ -6,12 +6,10 @@
   works only for `generated quantities`; for HMC sampling the model must either
   be rewritten in Stan, templated with `stan::math` types, or supplied with
   manual reverse-mode gradients.
-* Add BiomeE cost functions `cost_rmse_biomee()` and `cost_likelihood_biomee()`
-  in pure base R.  They mirror `rsofun::cost_rmse_biomee()` /
-  `rsofun::cost_likelihood_biomee()` but avoid the tidyverse pipeline and can be
-  used directly with `calib_sofun()`.  Tests validate the RMSE against a manual
-  calculation and the Fortran reference, and the log-likelihood against the
-  Gaussian formula.
+* Add consolidated project status report (`inst/notes/project-status.md`) and
+  update the `README.md` status table.  The report summarises the P-model and
+  BiomeE migration status, merged PRs, quality gates, known pending issues, and
+  the next steps (BiomeE cost functions, Stan calibration, CRAN preflight).
 * Implement and validate `gs_leuning` photosynthesis and LULUC transitions in
   the C++17 BiomeE core. `src/biomee_gpp_soil.cpp` dispatches between P-model
   (`pt == 1`) and `gs_leuning` (`pt != 1`) daily photosynthesis, using the

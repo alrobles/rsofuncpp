@@ -8,7 +8,9 @@
 |-------|--------|---------|--------|
 | P-model | Ready | C++17 / Rcpp | ~1e-13 vs `rsofun` Fortran output |
 | BiomeE  | Ready | C++17 / Rcpp | within `rsofun` snapshot tolerances; `Density` residual documented in `inst/parity-notes/biomee-density-parity.md` |
-| Calibration | Partial | R wrappers (`GenSA`, optional `BayesianTools`) | P-model and BiomeE cost functions ready; BiomeE `calib_sofun` examples and Stan integration pending |
+| Calibration | Partial | R wrappers (`GenSA`, optional `BayesianTools`) | P-model ready; BiomeE cost functions and Stan integration pending |
+
+See `inst/notes/project-status.md` for the full progress report.
 
 The package follows the SSDLC used across the alrobles R portfolio: a pure-R reference (`_r`) is retained, a C++17 implementation (`_cpp`) is added, and `testthat` parity tests (`test-*_cpp_vs_r.R`) gate public dispatch.
 
