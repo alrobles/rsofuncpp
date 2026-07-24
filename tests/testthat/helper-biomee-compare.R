@@ -72,30 +72,61 @@ run_biomee_driver_row <- function(runner, drivers, i = 1L) {
   output_annual_cell    = 8e-2
 )
 
-# Compare two BiomeE land-unit output lists (output_daily_tile,
-# output_annual_tile, output_annual_cohorts) column by column.
+# Compare two BiomeE land-unit output lists.
+#
+# For single-LU runs the list contains `data` with `output_daily_tile`,
+# `output_annual_tile` and `output_annual_cohorts`. For LULUC runs it contains
+# one element per land unit (`primary`, `secondary`, ...) plus `aggregated`
+# with `output_annual_cell`.
 expect_biomee_lu_equal <- function(got, ref, tol = .biomee_default_tol,
                                    info = "") {
+  # Compare a single output table (data frame).
+  compare_table <- function(gg, rr, tbl_name, tbl_tol, info_prefix) {
+    if (!is.data.frame(rr)) return()
+    testthat::expect_equal(dim(gg), dim(rr),
+                           info = paste(info_prefix, tbl_name, "dim"))
+    testthat::expect_equal(colnames(gg), colnames(rr),
+                           info = paste(info_prefix, tbl_name, "names"))
+    for (cn in colnames(rr)) {
+      if (cn == "cID") {
+        # Cohort unique IDs are deterministic per engine and may differ; row
+        # alignment is verified by the other cohort-level columns.
+        next
+      }
+      if (is.numeric(rr[[cn]])) {
+        testthat::expect_equal(gg[[cn]], rr[[cn]], tolerance = tbl_tol,
+                               info = paste(info_prefix, tbl_name, cn))
+      }
+    }
+  }
+
   for (part in names(ref)) {
     g <- got[[part]]
     r <- ref[[part]]
-    part_tol <- if (part %in% names(tol)) tol[[part]] else 1e-2
+
+    # Direct table comparison (e.g. output_daily_tile passed as top-level)
     if (is.data.frame(r)) {
-      testthat::expect_equal(dim(g), dim(r),
-                             info = paste(info, part, "dim"))
-      testthat::expect_equal(colnames(g), colnames(r),
-                             info = paste(info, part, "names"))
-      for (cn in colnames(r)) {
-        if (cn == "cID") {
-          # Cohort unique IDs are deterministic per engine and may differ; row
-          # alignment is verified by the other cohort-level columns.
-          next
-        }
-        if (is.numeric(r[[cn]])) {
-          testthat::expect_equal(g[[cn]], r[[cn]], tolerance = part_tol,
-                                 info = paste(info, part, cn))
-        }
-      }
+      tbl_tol <- if (part %in% names(tol)) tol[[part]] else 1e-2
+      compare_table(g, r, part, tbl_tol, info)
+      next
+    }
+
+    if (!is.list(r) || is.null(names(r))) next
+
+    # LULUC aggregated cell output
+    if ("output_annual_cell" %in% names(r)) {
+      tbl_tol <- tol["output_annual_cell"]
+      compare_table(g$output_annual_cell, r$output_annual_cell,
+                    "output_annual_cell", tbl_tol, paste(info, part))
+      next
+    }
+
+    # Per-LU tables
+    for (tbl in c("output_daily_tile", "output_annual_tile",
+                  "output_annual_cohorts")) {
+      if (!tbl %in% names(r)) next
+      tbl_tol <- if (tbl %in% names(tol)) tol[[tbl]] else 1e-2
+      compare_table(g[[tbl]], r[[tbl]], tbl, tbl_tol, paste(info, part))
     }
   }
   invisible(TRUE)

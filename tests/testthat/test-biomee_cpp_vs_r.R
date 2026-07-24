@@ -178,3 +178,37 @@ test_that("run_biomee_cpp_bysite matches the R reference once implemented", {
                          tol = .biomee_default_tol,
                          info = "cpp_vs_r")
 })
+
+test_that("run_biomee_cpp_bysite matches the R reference for gs_leuning drivers", {
+  skip("gs_leuning photosynthesis branch not yet implemented in C++17 core")
+  skip_if_not(biomee_reference_available(),
+              "compiled rsofun Fortran core not available")
+
+  data("biomee_gs_leuning_drivers", package = "rsofuncpp")
+
+  ref <- run_biomee_driver_row(rsofuncpp::run_biomee_r_bysite,
+                               biomee_gs_leuning_drivers)
+  got <- run_biomee_driver_row(rsofuncpp::run_biomee_cpp_bysite,
+                               biomee_gs_leuning_drivers)
+
+  expect_biomee_lu_equal(got$data, ref$data,
+                         tol = .biomee_default_tol,
+                         info = "cpp_vs_r_gs_leuning")
+})
+
+test_that("run_biomee_cpp_bysite matches the R reference for LULUC drivers", {
+  skip("LULUC transition logic not yet fully implemented in C++17 core")
+  skip_if_not(biomee_reference_available(),
+              "compiled rsofun Fortran core not available")
+
+  data("biomee_p_model_luluc_drivers", package = "rsofuncpp")
+
+  ref <- run_biomee_driver_row(rsofuncpp::run_biomee_r_bysite,
+                               biomee_p_model_luluc_drivers)
+  got <- run_biomee_driver_row(rsofuncpp::run_biomee_cpp_bysite,
+                               biomee_p_model_luluc_drivers)
+
+  expect_biomee_lu_equal(got, ref,
+                         tol = .biomee_default_tol,
+                         info = "cpp_vs_r_luluc")
+})

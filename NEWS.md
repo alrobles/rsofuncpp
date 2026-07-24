@@ -1,5 +1,10 @@
 # rsofuncpp 0.1.0 (development)
 
+* Extend `tests/testthat/test-biomee_cpp_vs_r.R` with placeholder tests for
+  `biomee_gs_leuning_drivers` and `biomee_p_model_luluc_drivers`. Update
+  `helper-biomee-compare.R` to handle LULUC `output_annual_cell` output. Both
+  tests are skipped because the `gs_leuning` photosynthesis branch and the
+  LULUC transition logic are not yet implemented in the C++17 core.
 * Document and park the BiomeE `output_annual_tile$Density` parity caveat.
   The C++17 core reproduces the Fortran reference within rsofun snapshot
   tolerances, but `Density` shows a transient ~6% deviation around years 39-50
