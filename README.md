@@ -1,10 +1,5 @@
 # rsofuncpp
 
-<!-- badges: start -->
-[![R-CMD-check](https://github.com/alrobles/rsofuncpp/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/alrobles/rsofuncpp/actions/workflows/R-CMD-check.yaml)
-[![test-coverage](https://github.com/alrobles/rsofuncpp/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/alrobles/rsofuncpp/actions/workflows/test-coverage.yaml)
-<!-- badges: end -->
-
 `rsofuncpp` is a drop-in, C++17/Rcpp replacement for the [`rsofun`](https://github.com/geco-bern/rsofun) ecosystem model package. It preserves the public R API and bundled validation data while removing the Fortran 90 build dependency.
 
 ## Status
@@ -60,4 +55,4 @@ GPL (>= 3)
 
 ## References
 
-Stocker, B. D., Wang, H., Smith, N. G., et al. (2020). Development and evaluation of a geographically scalable plant phenology model. *Geoscientific Model Development*, 13, 1545–1581. <doi:10.5194/gmd-13-1545-2020>.
+Stocker, B. D., Wang, H., Smith, N. G., et al. (2020). Development and evaluation of a geographically scalable plant phenology model. *Geoscientific Model Development*, 13, 1545–1581. https://doi.org/10.5194/gmd-13-1545-2020.
