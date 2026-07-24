@@ -19,8 +19,27 @@
   the bundled `biomee_p_model_*`, `biomee_gs_leuning_*` and
   `biomee_p_model_luluc_*` reference outputs (tolerances follow rsofun's own
   snapshot tests, which allow up to 0.04/0.085 relative for nitrogen fluxes).
-* The BiomeE C++17/Rcpp backend (`run_biomee_cpp_bysite()`) is not yet
-  implemented; the public API currently dispatches to the Stage 1 R reference.
+* BiomeE Stage 2 C++17/Rcpp backend scaffold. Adds the C++17 data model in
+  `src/biomee.h` (mirroring `md_interface_in_biomee`, `md_params_core`,
+  `md_orgpool`, `md_cohort`) and the deterministic, self-contained pieces of
+  the core: input population, species derived-parameter initialisation
+  (`init_pft_data` / `init_derived_species_data`), simulation steering
+  (`get_steering` / `get_cycleyear`), sub-daily to daily aggregation, and the
+  output-array plumbing / year-driver loop. Exposes the public wrappers
+  `run_biomee_cpp_bysite()` and `runread_biomee_cpp()` (base R + `checkmate`)
+  in `R/run_biomee_bysite_cpp.R`; `run_biomee_bysite()` / `runread_biomee()`
+  dispatch to them once `biomee_cpp_ready()` is `TRUE`. The per-day ecosystem
+  dynamics (`biosphere_annual` and callees: GPP, soil water, allocation,
+  mortality, reproduction, soil biogeochemistry, LULUC) are not ported yet, so
+  `biomee_cpp_ready()` stays `FALSE` and the public API still dispatches to the
+  validated Stage 1 Fortran-backed reference; `run_biomee_bysite_impl()`
+  returns correctly-shaped NaN placeholder arrays.
+* Add `tests/testthat/test-biomee_cpp_vs_r.R`: unit tests for the ported
+  deterministic pieces against base-R reimplementations of the same equations
+  (species derived params match to ~1e-9; steering exact) plus output-shape
+  checks; the full-model cross-language comparison is skipped until the C++
+  core lands and uses the project per-column tolerances (never the P-model
+  1e-10).
 * Add `calib_sofun()` dispatcher with `method = "GenSA"` and optional
   `method = "BayesianTools"`, using pure-R cost functions
   `cost_rmse_pmodel()` and `cost_likelihood_pmodel()`.
