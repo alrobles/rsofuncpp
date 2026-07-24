@@ -29,6 +29,14 @@ inline double calc_esat(double T) {
   return 610.78 * std::exp((17.27 * T) / (T + 237.3));
 }
 
+// Saturated specific humidity (kg/kg), T in K, p in Pa.
+inline double qscomp(double T, double p) {
+  const double Temp = T - 273.16;
+  const double myesat =
+      std::min(610.78 * std::exp((17.27 * Temp) / (Temp + 237.3)), p);
+  return 0.622 * myesat / (p - 0.378 * myesat);
+}
+
 // P-model parameters used by the BiomeE gpp() wrapper.
 struct ParamsGpp {
   static constexpr double beta = 146.0;
@@ -41,6 +49,139 @@ struct ParamsGpp {
 };
 
 }  // namespace
+
+// ---------------------------------------------------------------------------
+// Farquhar/Leuning photosynthesis (md_gpp_biomee::gs_leuning)
+// ---------------------------------------------------------------------------
+// Output: apot  = net photosynthesis, mol C / (m2 leaf s)
+//         acl   = leaf respiration per leaf area, mol C / (m2 leaf s)
+//                 (negative in the Fortran convention)
+//         wscal2= water stress scaling [0,1]
+//         transp= transpiration, mol H2O / (m2 leaf s)
+void gs_leuning(double rad_top, double rad_net, double Tl, double ea,
+                double lai, double p_surf, double ws, const ParamsSpecies& sp,
+                int pt, double ca, double kappa, double leaf_wet, double& apot,
+                double& acl, double& w_scale2, double& transp) {
+  constexpr double rad_phot = 0.0000046;  // J -> mol quanta
+  constexpr double light_crit = 0.0;
+  constexpr double gs_lim = 0.25;
+  constexpr double b = 0.01;
+  constexpr double do1 = 0.15;  // kg/kg
+  constexpr double seconds_per_year = 365.0 * 86400.0;
+
+  apot = 0.0;
+  acl = 0.0;
+  w_scale2 = 1.0;
+  transp = 0.0;
+
+  if (lai <= 0.0) return;
+
+  const double light_top = rad_top * rad_phot;
+  const double par_net = rad_net * rad_phot;
+
+  const double hl = qscomp(Tl, p_surf);
+  const double ds = std::max(hl - ea, 0.0);
+
+  const double ko = 0.248 * std::exp((35948.0 / kR) * (1.0 / 298.2 - 1.0 / Tl)) *
+                    kPo / p_surf;
+  const double kc =
+      0.000404 * std::exp((59356.0 / kR) * (1.0 / 298.2 - 1.0 / Tl)) * kPo /
+      p_surf;
+  const double vm = sp.Vmax * std::exp((24920.0 / kR) * (1.0 / 298.2 - 1.0 / Tl));
+  const double capgam = 0.5 * kc / ko * 0.21 * 0.209;
+
+  double Resp = sp.gamma_LN / seconds_per_year * sp.LNA * lai /
+                (c_molmass * 1.0e-3) *
+                std::exp((24920.0 / kR) * (1.0 / 298.2 - 1.0 / Tl));
+  Resp = Resp / ((1.0 + std::exp(0.4 * (5.0 - Tl + kTkelvin))) *
+                 (1.0 + std::exp(0.4 * (Tl - 45.0 - kTkelvin))));
+
+  double Ag_l = 0.0;
+  double Ag_rb = 0.0;
+  double Ag = 0.0;
+  double anbar = -Resp / lai;
+  double gsbar = b;
+
+  if (light_top > light_crit) {
+    const double coef0 = (1.0 + ds / do1) / sp.m_cond;
+    const double ci = (ca + 1.6 * coef0 * capgam) / (1.0 + 1.6 * coef0);
+
+    if (ci > capgam) {
+      double f2, f3, kk;
+      if (pt == PT_C4) {
+        f2 = vm;
+        f3 = 18000.0 * vm * ci;
+        kk = 1.0;
+      } else {
+        const double coef1 = kc * (1.0 + 0.209 / ko);
+        f2 = vm * (ci - capgam) / (ci + coef1);
+        f3 = vm / 2.0;
+        kk = (ci + 2.0 * capgam) / (ci - capgam);
+      }
+
+      const double dum2 = std::min(f2, f3);
+      double lai_eq = -
+          std::log(dum2 * kk / (kappa * sp.alpha_phot * light_top)) / kappa;
+      lai_eq = std::min(std::max(0.0, lai_eq), lai);
+
+      if (std::abs(1.0 - std::exp(-lai * kappa)) > eps) {
+        Ag_l = sp.alpha_phot * par_net *
+               (std::exp(-lai_eq * kappa) - std::exp(-lai * kappa)) /
+               (1.0 - std::exp(-lai * kappa));
+      } else {
+        Ag_l = sp.alpha_phot * par_net * (lai - lai_eq) / lai;
+      }
+      if (std::isnan(Ag_l)) Ag_l = 0.0;
+
+      Ag_rb = dum2 * lai_eq;
+
+      Ag = (Ag_l + Ag_rb) /
+           ((1.0 + std::exp(0.4 * (5.0 - Tl + kTkelvin))) *
+            (1.0 + std::exp(0.4 * (Tl - 45.0 - kTkelvin))));
+      const double An = Ag - Resp;
+      anbar = An / lai;
+
+      if (anbar > 0.0) {
+        gsbar = anbar / (ci - capgam) / coef0;
+      }
+    }
+  }
+
+  double an_w = anbar;
+  if (an_w > 0.0) {
+    an_w = an_w * (1.0 - sp.wet_leaf_dreg * leaf_wet);
+  }
+  double gs_w = 1.56 * gsbar * (1.0 - sp.wet_leaf_dreg * leaf_wet);
+
+  if (gs_w > gs_lim) {
+    if (an_w > 0.0) an_w = an_w * gs_lim / gs_w;
+    gs_w = gs_lim;
+  }
+
+  const double Ed = gs_w * ds * kMa / h2o_molmass;
+
+  double w_scale = 1.0;
+  if (Ed > ws) {
+    w_scale = ws / Ed;
+    gs_w = w_scale * gs_w;
+    if (an_w > 0.0) an_w = an_w * w_scale;
+    if (an_w < 0.0 && gs_w > b) gs_w = b;
+  }
+
+  double gs = gs_w;
+  apot = an_w;
+  acl = -Resp / lai;
+  transp = std::min(ws, Ed);
+  if (Ed > 0.0) {
+    w_scale2 = std::min(1.0, ws / Ed);
+  } else {
+    w_scale2 = 1.0;
+  }
+
+  // Convert stomatal conductance units (unused by caller, kept for completeness).
+  gs = gs * kR * Tl / p_surf;
+  (void)gs;
+}
 
 // ---------------------------------------------------------------------------
 // Canopy light absorption and photosynthesis (md_gpp_biomee::gpp)
@@ -87,18 +228,52 @@ void gpp(const ClimateStep& forcing, VegetationTile& vegn) {
 
   const PhotosynthMethod method = vegn.inputs->params_siml.method_photosynth;
 
+  // Light extinction coefficient for the whole canopy (Fortran 'extinct').
+  constexpr double canopy_extinct = 0.75;
+
   if (method == PhotosynthMethod::gs_leuning) {
-    // gs_leuning branch: water supply is needed by the photosynthesis scheme.
-    // The actual gs_leuning() routine is not ported yet; keep the water supply
-    // update so that transpiration diagnostics are consistent with the rest of
-    // the model when the branch is integrated.
+    // Farquhar/Leuning photosynthesis branch.
     water_supply_layer(vegn);
 
     int i = 0;
     for (auto& cc : vegn.cohorts) {
-      (void)i;  // fapar_tree reserved for future gs_leuning use
+      const ParamsSpecies& sp = cc.sp();
       cc.fast_fluxes = CommonFluxes();
       cc.resl = 0.0;
+
+      if (cc.status == LEAF_ON && cc.layer >= 1 && cc.layer <= NLAYERS_MAX) {
+        const double rad_top = f_light[cc.layer] * forcing.radiation;
+        const double rad_net = rad_top * 0.9;
+        const double p_surf = forcing.P_air;
+        const double TairK = forcing.TairK;
+        const double TairC = forcing.TairC;
+        const double cana_q =
+            (calc_esat(TairC) * forcing.RH * h2o_molmass) / (p_surf * kMa);
+        const double cana_co2 = forcing.CO2;
+
+        const double leafarea = cc.leafarea();
+        const double step_seconds = vegn.inputs->step_seconds;
+        const double water_supply =
+            leafarea > 0.0
+                ? cc.W_supply() /
+                      (leafarea * step_seconds * h2o_molmass * 1.0e-3)
+                : 0.0;
+
+        double psyn = 0.0, resp = 0.0, w_scale2 = 1.0, transp = 0.0;
+        gs_leuning(rad_top, rad_net, TairK, cana_q, cc.lai(), p_surf,
+                   water_supply, sp, sp.pt, cana_co2, canopy_extinct, 0.0,
+                   psyn, resp, w_scale2, transp);
+
+        cc.fast_fluxes.Trsp = transp * h2o_molmass * 1.0e-3 * leafarea *
+                              step_seconds;
+        cc.resl = -resp * c_molmass * 1.0e-3 * leafarea * step_seconds;
+        cc.fast_fluxes.GPP =
+            (psyn - resp) * c_molmass * 1.0e-3 * leafarea * step_seconds;
+        cc.fast_fluxes.bigdelta = 20.0;
+        cc.fast_fluxes.d13c_gpp =
+            (forcing.d13c_atm - cc.fast_fluxes.bigdelta) /
+            (cc.fast_fluxes.bigdelta / 1000.0 + 1.0);
+      }
       ++i;
     }
     return;

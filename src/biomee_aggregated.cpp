@@ -35,12 +35,103 @@ void AggregatedTile::shut_down() {
 }
 
 OrgPool AggregatedTile::update_lu_fractions(
-    const std::vector<double>& /*luc_forcing_year*/) {
-  // TODO: implement full LULUC transition accounting (md_aggregated_tile_biomee
-  // ::update_lu_fractions). The single-LU case has no transitions, so the
-  // product-pool update receives an empty export and the existing tile fractions
-  // are unchanged.
-  return OrgPool();
+    const std::vector<double>& luc_forcing_year) {
+  if (inputs == nullptr) return OrgPool();
+
+  const int n_lu = static_cast<int>(tiles.size());
+
+  // Transfer pools indexed by receiving LU.  Indices match the Fortran
+  // convention: transfer(..., PMICR), INORG, PSOIL_FS, PSOIL_SL.
+  constexpr int PMICR = 0, INORG = 1, PSOIL_FS = 2, PSOIL_SL = 3;
+  std::vector<std::array<OrgPool, 4>> transfer(n_lu);
+  for (auto& arr : transfer) {
+    arr = {OrgPool(), OrgPool(), OrgPool(), OrgPool()};
+  }
+  std::vector<std::array<double, MAX_LEVELS>> transfer_water(n_lu);
+  for (auto& arr : transfer_water) arr.fill(0.0);
+
+  OrgPool export_total;
+  std::vector<double> lu_fractions(n_lu), old_lu_fractions(n_lu);
+  std::vector<double> received(n_lu, 0.0), lost(n_lu, 0.0);
+  for (int i = 0; i < n_lu; ++i) {
+    lu_fractions[i] = old_lu_fractions[i] = tiles[i].fraction;
+  }
+
+  // Compute transfers between LU tiles.
+  // luc_forcing_year[j * n_lu + i] is the transition from source i to dest j.
+  for (int i = 0; i < n_lu; ++i) {
+    if (tiles[i].fraction <= 0.0) continue;
+    const VegetationTile& src = tiles[i].vegn;
+    const double oxidized_litter = src.lu_props().oxidized_litter_fraction;
+    for (int j = 0; j < n_lu; ++j) {
+      const double delta = luc_forcing_year[j * n_lu + i];
+      if (delta <= 0.0) continue;
+
+      transfer[j][PMICR] = transfer[j][PMICR] + src.pmicr * delta;
+      transfer[j][INORG] = transfer[j][INORG] + src.inorg * delta;
+      transfer[j][PSOIL_SL] = transfer[j][PSOIL_SL] + src.psoil_sl * delta;
+      transfer[j][PSOIL_FS] =
+          transfer[j][PSOIL_FS] +
+          (src.psoil_fs + src.proot + src.pseed + src.plabl + src.pleaf) *
+              delta * (1.0 - oxidized_litter);
+      export_total = export_total + (src.pwood + src.psapw) * delta;
+
+      for (int k = 0; k < MAX_LEVELS; ++k) {
+        transfer_water[j][k] += src.wcl[k] * delta;
+      }
+
+      received[j] += delta;
+      lost[i] += delta;
+    }
+  }
+
+  // Update LU fractions.
+  for (int j = 0; j < n_lu; ++j) {
+    lu_fractions[j] = lu_fractions[j] + received[j] - lost[j];
+  }
+
+  // Apply transfers and re-normalise by the new fractions.
+  for (int j = 0; j < n_lu; ++j) {
+    LuTile& lu = tiles[j];
+
+    if (lu_fractions[j] < eps) {
+      // Kill the tile.
+      lu_fractions[j] = 0.0;
+      lu.shut_down();
+      lu.fraction = 0.0;
+      continue;
+    }
+
+    if (old_lu_fractions[j] <= 0.0 && lu_fractions[j] > 0.0) {
+      // A new tile appears: initialise it from the driver defaults.
+      lu.vegn.initialize_vegn_tile(j + 1);
+    } else {
+      // Scale existing cohort densities by the remaining area and re-aggregate.
+      for (auto& cc : lu.vegn.cohorts) {
+        cc.density = cc.density * (old_lu_fractions[j] - lost[j]) /
+                     lu_fractions[j];
+      }
+      lu.vegn.aggregate_cohorts();
+    }
+
+    const double denom = old_lu_fractions[j] - lost[j];
+    lu.vegn.pmicr =
+        (lu.vegn.pmicr * denom + transfer[j][PMICR]) / lu_fractions[j];
+    lu.vegn.inorg =
+        (lu.vegn.inorg * denom + transfer[j][INORG]) / lu_fractions[j];
+    lu.vegn.psoil_fs =
+        (lu.vegn.psoil_fs * denom + transfer[j][PSOIL_FS]) / lu_fractions[j];
+    lu.vegn.psoil_sl =
+        (lu.vegn.psoil_sl * denom + transfer[j][PSOIL_SL]) / lu_fractions[j];
+    for (int k = 0; k < MAX_LEVELS; ++k) {
+      lu.vegn.wcl[k] =
+          (lu.vegn.wcl[k] * denom + transfer_water[j][k]) / lu_fractions[j];
+    }
+
+    lu.fraction = lu_fractions[j];
+  }
+
+  return export_total;
 }
 
 void AggregatedTile::populate_outarrays(int year,
@@ -62,9 +153,10 @@ void AggregatedTile::populate_outarrays(int year,
     const size_t tile_offset = static_cast<size_t>(lu) * n_annual * n_cols;
 
     if (!t.non_empty()) {
-      for (int c = 0; c < n_cols; ++c) {
-        out_annual_tiles[tile_offset + c * n_annual + (year - 1)] = 0.0;
-      }
+      // Empty LU tiles keep NaN everywhere except lu_fraction = 0.0, matching
+      // rsofun's Fortran output layout.
+      out_annual_tiles[tile_offset + (ANNUAL_TILE_LU_FRACTION - 1) * n_annual +
+                       (year - 1)] = 0.0;
       continue;
     }
 
@@ -81,9 +173,16 @@ void AggregatedTile::populate_outarrays(int year,
 
     tot_fraction += t.fraction;
     max_age = std::max(max_age, t.vegn.out_annual_tile[ANNUAL_TILE_MAX_AGE - 1]);
-    max_volume = std::max(max_volume,
-                          t.vegn.out_annual_tile[ANNUAL_TILE_MAX_VOLUME - 1]);
-    max_dbh = std::max(max_dbh, t.vegn.out_annual_tile[ANNUAL_TILE_MAX_DBH - 1]);
+    // The original Fortran code uses MAX(max_age, ...) for the landscape-level
+    // MaxVolume and MaxDBH aggregates; reproduce that to preserve parity.
+    max_volume = std::max(
+        max_volume,
+        std::max(max_age,
+                 t.vegn.out_annual_tile[ANNUAL_TILE_MAX_VOLUME - 1]));
+    max_dbh = std::max(
+        max_dbh,
+        std::max(max_age,
+                 t.vegn.out_annual_tile[ANNUAL_TILE_MAX_DBH - 1]));
 
     for (int c = 0; c < n_cols; ++c) {
       agg[c] += t.vegn.out_annual_tile[c] * t.fraction;
@@ -114,7 +213,8 @@ void AggregatedTile::populate_outarrays(int year,
   set(ANNUAL_TILE_RUNOFF, agg[ANNUAL_TILE_RUNOFF - 1]);
   set(ANNUAL_TILE_PLANT_C, agg[ANNUAL_TILE_PLANT_C - 1]);
   set(ANNUAL_TILE_SOIL_C, agg[ANNUAL_TILE_SOIL_C - 1]);
-  set(ANNUAL_TILE_TOT_C, agg[ANNUAL_TILE_TOT_C - 1]);
+  // ANNUAL_TILE_TOT_C is intentionally not set for the aggregated cell in the
+  // original Fortran output; leave it as the NaN-initialised value.
   set(ANNUAL_TILE_PLANT_N, agg[ANNUAL_TILE_PLANT_N - 1]);
   set(ANNUAL_TILE_SOIL_N, agg[ANNUAL_TILE_SOIL_N - 1]);
   set(ANNUAL_TILE_TOT_N, agg[ANNUAL_TILE_TOT_N - 1]);
