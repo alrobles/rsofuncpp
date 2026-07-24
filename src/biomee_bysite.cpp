@@ -150,6 +150,38 @@ std::vector<double> aggregate_daily(const std::vector<double>& sub,
   return daily;
 }
 
+// ---- Forcing (md_forcing_biomee) ------------------------------------------
+
+std::vector<ClimateStep> getclimate(const std::vector<ForcingStep>& forcing,
+                                    int steps_per_day,
+                                    int climateyear_idx) {
+  const int ntstepsyear = ndayyear * steps_per_day;
+  const int forcing_years = static_cast<int>(forcing.size()) / ntstepsyear;
+  const int idx = std::max(1, std::min(climateyear_idx, forcing_years));
+  const int idx_start = (idx - 1) * ntstepsyear;
+  const int idx_end = idx_start + ntstepsyear;
+
+  std::vector<ClimateStep> out;
+  out.reserve(ntstepsyear);
+  for (int i = idx_start; i < idx_end; ++i) {
+    const ForcingStep& f = forcing[i];
+    ClimateStep c;
+    c.ppfd      = f.ppfd;
+    c.TairC     = f.temp;
+    c.TairK     = f.temp + kTkelvin;
+    c.vpd       = f.vpd;
+    c.rain      = f.rain;
+    c.windU     = f.wind;
+    c.P_air     = f.patm;
+    c.CO2       = f.co2 * 1.0e-6;
+    c.radiation = c.ppfd / (kfFEC * 1.0e-6);
+    c.RH        = calc_rh_vpd(c.vpd, c.TairC);
+    c.d13c_atm  = f.d13c_atm;
+    out.push_back(c);
+  }
+  return out;
+}
+
 // ---- Driver loop skeleton --------------------------------------------------
 
 void run_biomee_bysite_core(const BiomeEInputs& in,

@@ -23,7 +23,6 @@ Useful links:
 
 Authors:
 \itemize{
-  \item Angel Luis Robles Fernandez \email{a.l.robles.fernandez@gmail.com} (\href{https://orcid.org/0000-0002-4674-4270}{ORCID})
   \item Benjamin Stocker
   \item Koen Hufkens
 }

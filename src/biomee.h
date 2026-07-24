@@ -74,6 +74,21 @@ constexpr double c_LLS       = 28.57143;
 constexpr double PI_biomee   = 3.14159265359;
 constexpr double kTkelvin    = 273.15;
 
+// Days per month (md_params_core)
+constexpr std::array<int, nmonth> ndaymonth = {31, 28, 31, 30, 31, 30,
+                                               31, 31, 30, 31, 30, 31};
+
+// Physical constants (md_params_core)
+constexpr double kfFEC        = 2.04;      // umol/J (flux to energy conversion)
+constexpr double kPo          = 101325.0;  // standard atmosphere, Pa
+constexpr double kG           = 9.80665;   // gravitational acceleration, m/s2
+constexpr double c_molmass    = 12.0107;   // g C / mol C
+constexpr double n_molmass    = 14.0067;   // g N / mol N
+constexpr double H2OLv0       = 2.501e6;   // latent heat H2O, J/kg
+constexpr double DENS_H2O     = 1000.0;    // kg m-3
+constexpr double mol_CO2      = 44.00995e-3; // molar mass of CO2, kg
+constexpr double dummy        = -9999.0;   // arbitrary dummy value
+
 // Photosynthesis / mortality method codes (see build_params_siml).
 enum class PhotosynthMethod { gs_leuning = 1, pmodel = 2 };
 enum class MortalityMethod {
@@ -266,14 +281,29 @@ struct InitLu {
 
 // One forcing time step (prepare_forcing column order).
 struct ForcingStep {
-  double ppfd     = 0.0;
+  double ppfd     = 0.0;  // umol m-2 s-1
   double temp     = 0.0;  // deg C
-  double vpd      = 0.0;
-  double rain     = 0.0;
-  double wind     = 0.0;
-  double patm     = 0.0;
-  double co2      = 0.0;
+  double vpd      = 0.0;  // Pa
+  double rain     = 0.0;  // kg H2O m-2 s-1
+  double wind     = 0.0;  // m s-1
+  double patm     = 0.0;  // Pa
+  double co2      = 0.0;  // ppm
   double d13c_atm = -8.4;
+};
+
+// Processed climate for one fast time step (md_forcing_biomee climate_type).
+struct ClimateStep {
+  double ppfd      = 0.0;   // umol m-2 s-1
+  double radiation = 0.0;   // W m-2
+  double TairK     = 0.0;   // K
+  double TairC     = 0.0;   // deg C
+  double vpd       = 0.0;   // Pa
+  double rain      = 0.0;   // kg H2O m-2 s-1
+  double windU     = 0.0;   // m s-1
+  double P_air     = 0.0;   // Pa
+  double CO2       = 0.0;   // mol CO2 / mol dry air
+  double RH        = 0.0;   // fraction < 1
+  double d13c_atm  = -8.4;
 };
 
 // ---- Material pools (md_orgpool) ------------------------------------------
@@ -336,6 +366,19 @@ SteeringState get_steering(int year, const SteeringParameters& in);
 // daily means (md_sofunutils::aggregate).
 std::vector<double> aggregate_daily(const std::vector<double>& sub,
                                     int steps_per_day);
+
+// Extract one year of processed climate from the forcing vector
+// (md_forcing_biomee::getclimate). climateyear_idx is 1-based and clamped to
+// the available number of years in the forcing.
+std::vector<ClimateStep> getclimate(const std::vector<ForcingStep>& forcing,
+                                    int steps_per_day,
+                                    int climateyear_idx);
+
+// Relative humidity from vpd and temperature (deg C) (md_forcing_biomee).
+inline double calc_rh_vpd(double vpd, double tc) {
+  const double esat = 611.0 * std::exp((17.27 * tc) / (tc + 237.3));
+  return 1.0 - (vpd / esat);
+}
 
 // ---- Planned single-site entry point --------------------------------------
 // Fills the four output arrays (row-major, C-order per the layouts above) for
