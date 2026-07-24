@@ -59,8 +59,10 @@ run_pmodel_rsofun <- function(sitename, params_siml, site_info, forcing,
   dyn.load(so)
   on.exit(dyn.unload(so), add = TRUE)
 
+  pmodel_f_C <- getNativeSymbolInfo("pmodel_f_C")
+
   out <- .Call(
-    "pmodel_f_C",
+    pmodel_f_C,
     as.integer(params_siml$secs_per_tstep),
     as.logical(TRUE),
     as.logical(FALSE),
