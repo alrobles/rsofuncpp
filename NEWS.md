@@ -1,5 +1,17 @@
 # rsofuncpp 0.1.0 (development)
 
+* Close the residual per-site `kphio` calibration divergence on FluxDataKit
+  v3.4.2. The Fortran `calc_optimal_chi` local `mj` has an implicit `SAVE`
+  attribute, so it retains its previous value when `vbkg <= 0` (e.g. after the
+  negative `patm` outlier in `GL-Dsk`). `src/pmodel_bysite.cpp`
+  `calc_optimal_chi_r()` now uses a `static double mj_prev` to match this
+  behaviour. Across 337 FluxDataKit sites the calibrated `kphio` differs by
+  at most 2.3e-05 (mean 1.2e-06) and the final RMSE by at most 8.5e-06.
+  Climate-memory variables are also stored/dampened in `float` to match
+  Fortran's single-precision arithmetic, and the `gpp_bysite` guard matches
+  the Fortran `fpc_grid > 0`, `dayl > 0`, `temp_memory > -5` conditions.
+  Benchmark scripts and results are in `inst/benchmarks/`.
+
 * Add tests and example script (`inst/examples/rsofun_doc_pmodel_gpp.R`) that
   exercise `rsofuncpp` with the daily GPP subset of the `rsofun_doc` data
   (https://github.com/geco-bern/rsofun_doc, Zenodo 17495564).  The tests are

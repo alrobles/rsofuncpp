@@ -67,9 +67,16 @@ struct Plant {
 };
 
 struct GppMemory {
-  double co2 = 0.0, vpd = 0.0, temp = 0.0, patm = 0.0, ppfd = 0.0;
+  // Store climate-memory variables in float to match Fortran's default
+  // single-precision arithmetic in gpp_pmodel.mod.f90.
+  float co2 = 0.0f, vpd = 0.0f, temp = 0.0f, patm = 0.0f, ppfd = 0.0f;
   int count = 0;
 };
+
+inline float dampen_variability_f(float var, float tau, float var_memory) {
+  float dvar = (1.0f / tau) * (var - var_memory);
+  return var_memory + dvar;
+}
 
 struct Tile {
   Soil      soil;
@@ -139,11 +146,14 @@ inline OptimalChi calc_optimal_chi_r(double kmm, double gammastar,
   double vdcg = ca - gammastar;
   double vacg = ca + 2.0 * gammastar;
   double vbkg = beta * (kmm + gammastar);
-  o.mj = 0.0;
+  // Match Fortran's implicit SAVE of the 'mj' local in calc_optimal_chi:
+  // when vbkg <= 0, mj retains its previous call's value.
+  static double mj_prev = 0.0;
   if (vbkg > 0.0) {
     double vsr = std::sqrt(1.6 * ns_star * vpd / vbkg);
-    o.mj = vdcg / (vacg + 3.0 * gammastar * vsr);
+    mj_prev = vdcg / (vacg + 3.0 * gammastar * vsr);
   }
+  o.mj = mj_prev;
   double gamma = gammastar / ca;
   double kappa = kmm / ca;
   o.mc   = (o.chi - gamma) / (o.chi + kappa);
@@ -503,37 +513,69 @@ inline double calc_soilmstress(double wcont, double thetastar, double betao) {
 
 inline void gpp_bysite(Tile& tile, TileFluxes& tf, double co2,
                        const ClimateDay& c, bool init, bool in_ppfd,
-                       double tc_home, const ParamsCalib& pc) {
+                       double tc_home, const ParamsCalib& pc, double dayl) {
   bool c4 = tile.plant.c4;
   GppMemory& mem = tile.gpp_memory;
 
+  mem.count++;
   if (init) {
-    mem.co2 = co2;
-    mem.vpd = c.dvpd;
-    mem.temp = c.dtemp;
-    mem.patm = c.dpatm;
-    mem.ppfd = in_ppfd ? c.dppfd : tf.canopy.ppfd_splash;
+    mem.co2 = static_cast<float>(co2);
+    mem.vpd = static_cast<float>(c.dvpd);
+    mem.temp = static_cast<float>(c.dtemp);
+    mem.patm = static_cast<float>(c.dpatm);
+    mem.ppfd = in_ppfd ? static_cast<float>(c.dppfd)
+                       : static_cast<float>(tf.canopy.ppfd_splash);
     mem.count = 1;
   } else {
-    mem.co2 = pm::dampen_variability(co2, pc.tau_acclim, mem.co2);
-    mem.vpd = pm::dampen_variability(c.dvpd, pc.tau_acclim, mem.vpd);
-    mem.temp = pm::dampen_variability(c.dtemp, pc.tau_acclim, mem.temp);
-    mem.patm = pm::dampen_variability(c.dpatm, pc.tau_acclim, mem.patm);
+    mem.co2 = dampen_variability_f(static_cast<float>(co2),
+                                   static_cast<float>(pc.tau_acclim), mem.co2);
+    mem.vpd = dampen_variability_f(static_cast<float>(c.dvpd),
+                                   static_cast<float>(pc.tau_acclim), mem.vpd);
+    mem.temp = dampen_variability_f(static_cast<float>(c.dtemp),
+                                    static_cast<float>(pc.tau_acclim), mem.temp);
+    mem.patm = dampen_variability_f(static_cast<float>(c.dpatm),
+                                    static_cast<float>(pc.tau_acclim), mem.patm);
     if (in_ppfd) {
-      mem.ppfd = pm::dampen_variability(c.dppfd, pc.tau_acclim, mem.ppfd);
+      mem.ppfd = dampen_variability_f(static_cast<float>(c.dppfd),
+                                      static_cast<float>(pc.tau_acclim), mem.ppfd);
     } else {
-      mem.ppfd = tf.canopy.ppfd_splash;
+      mem.ppfd = static_cast<float>(tf.canopy.ppfd_splash);
     }
   }
 
-  double ppfd_memory = mem.ppfd;
-  if (ppfd_memory < 1.0e-10) ppfd_memory = 1.0e-5;
+  float ppfd_memory = mem.ppfd;
+  if (ppfd_memory < 1.0e-10f) ppfd_memory = 1.0e-5f;
 
-  double kphio_temp = pm::calc_kphio_temp(mem.temp, c4, pc.kphio,
-                                          pc.kphio_par_a, pc.kphio_par_b);
+  // Guard to match gpp_pmodel.mod.f90: only compute photosynthesis when the
+  // PFT is present, day length is positive, and the acclimated temperature is
+  // above -5 deg C. Use float comparisons to match Fortran's default real.
+  if (static_cast<float>(tile.plant.fpc_grid) <= 0.0f ||
+      static_cast<float>(dayl) <= 0.0f ||
+      mem.temp <= -5.0f) {
+    tf.plant.dgpp = 0.0;
+    tf.plant.drd = 0.0;
+    tf.plant.dtransp = 0.0;
+    tf.plant.d13c_gpp = 0.0;
+    tf.plant.vcmax = 0.0;
+    tf.plant.jmax = 0.0;
+    tf.plant.vcmax25 = 0.0;
+    tf.plant.jmax25 = 0.0;
+    tf.plant.gs_accl = 0.0;
+    tf.plant.chi = 0.0;
+    tf.plant.iwue = 0.0;
+    return;
+  }
+
+  double kphio_temp = pm::calc_kphio_temp(static_cast<double>(mem.temp), c4,
+                                           pc.kphio, pc.kphio_par_a,
+                                           pc.kphio_par_b);
 
   PmodelR op = pmodel_r(kphio_temp, pc.beta_unitcostratio, pc.kc_jmax,
-                        ppfd_memory, mem.co2, mem.temp, mem.vpd, mem.patm,
+                        static_cast<double>(ppfd_memory),
+                        static_cast<double>(mem.co2),
+                        static_cast<double>(mem.temp),
+                        static_cast<double>(mem.vpd),
+                        static_cast<double>(mem.patm),
                         tc_home, c4);
 
   double fpc_grid = tile.plant.fpc_grid;
@@ -548,8 +590,10 @@ inline void gpp_bysite(Tile& tile, TileFluxes& tf, double co2,
     dgpp = fpc_grid * fapar * tf.canopy.ppfd_splash * op.lue * soilmstress;
   }
 
-  double ftemp_inst_vcmax = pm::calc_ftemp_inst_vcmax(c.dtemp, mem.temp, 25.0);
-  double ftemp_inst_jmax = pm::calc_ftemp_inst_jmax(c.dtemp, mem.temp, tc_home, 25.0);
+  double ftemp_inst_vcmax =
+    pm::calc_ftemp_inst_vcmax(c.dtemp, static_cast<double>(mem.temp), 25.0);
+  double ftemp_inst_jmax =
+    pm::calc_ftemp_inst_jmax(c.dtemp, static_cast<double>(mem.temp), tc_home, 25.0);
 
   double drd = fpc_grid * fapar * op.vcmax25 * pc.rd_to_vcmax *
                pm::calc_ftemp_inst_rd(c.dtemp) * pm::c_molmass * pm::secs_per_day;
@@ -713,7 +757,7 @@ Rcpp::DataFrame run_pmodel_cpp_bysite_impl(
 
       bool init_daily = (yr == 1 && doy == 1);
 
-      gpp_bysite(tile, tf, pco2, c, init_daily, in_ppfd, tc_home, pc);
+      gpp_bysite(tile, tf, pco2, c, init_daily, in_ppfd, tc_home, pc, g.dayl);
 
       track_vegetation_d13c(tile, tf);
 
