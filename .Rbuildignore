@@ -1,0 +1,10 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^README\.Rmd$
+^cran-comments\.md$
+^\.github$
+^DESIGN\.md$
+^data-raw$
+^inst/benchmarks/.*\.pdf$
+^src/cpp/CMakeLists\.txt$
+^src/cpp/tests$
