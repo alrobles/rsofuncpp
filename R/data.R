@@ -12,3 +12,17 @@
 #' }
 #' @source Stocker et al. (2020) \doi{10.5194/gmd-13-1545-2020}
 "p_model_drivers"
+
+#' P-model example validation data
+#'
+#' Observed daily GPP and uncertainty for the example site, taken from
+#' the original \code{rsofun} package.
+#'
+#' @format A data frame with one row and columns:
+#' \describe{
+#'   \item{sitename}{Site identifier.}
+#'   \item{data}{Nested data frame with columns \code{date}, \code{gpp}, and
+#'     \code{gpp_unc}.}
+#' }
+#' @source Stocker et al. (2020) \doi{10.5194/gmd-13-1545-2020}
+"p_model_validation"
