@@ -8,7 +8,7 @@
 
 ## R CMD check results
 
-0 errors | 0 warnings | 4 notes
+0 errors | 0 warnings | 5 notes
 
 ### Notes
 
@@ -23,3 +23,5 @@
   calibration (`BayesianTools`) and cross-package transparency tests
   (`rsofun`). They are not required to install or load the package, and are
   available from CRAN.
+* Installed size is 5.3 MB, primarily the compiled C++17 backend (4.1 MB
+  shared object).
