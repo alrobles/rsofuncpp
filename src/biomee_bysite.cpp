@@ -51,6 +51,14 @@ OrgPool OrgPool::scale(const OrgPool& p, double k) {
   return r;
 }
 
+OrgPool OrgPool::scale_div(const OrgPool& p, double k) {
+  OrgPool r;
+  r.c12 = p.c12 / k;
+  r.d13 = p.d13;
+  r.n14 = p.n14 / k;
+  return r;
+}
+
 // ---- Species derived parameters (init_pft_data / init_derived_species_data)
 
 void ParamsSpecies::init_derived() {
@@ -150,6 +158,38 @@ std::vector<double> aggregate_daily(const std::vector<double>& sub,
   return daily;
 }
 
+// ---- Forcing (md_forcing_biomee) ------------------------------------------
+
+std::vector<ClimateStep> getclimate(const std::vector<ForcingStep>& forcing,
+                                    int steps_per_day,
+                                    int climateyear_idx) {
+  const int ntstepsyear = ndayyear * steps_per_day;
+  const int forcing_years = static_cast<int>(forcing.size()) / ntstepsyear;
+  const int idx = std::max(1, std::min(climateyear_idx, forcing_years));
+  const int idx_start = (idx - 1) * ntstepsyear;
+  const int idx_end = idx_start + ntstepsyear;
+
+  std::vector<ClimateStep> out;
+  out.reserve(ntstepsyear);
+  for (int i = idx_start; i < idx_end; ++i) {
+    const ForcingStep& f = forcing[i];
+    ClimateStep c;
+    c.ppfd      = f.ppfd;
+    c.TairC     = f.temp;
+    c.TairK     = f.temp + kTkelvin;
+    c.vpd       = f.vpd;
+    c.rain      = f.rain;
+    c.windU     = f.wind;
+    c.P_air     = f.patm;
+    c.CO2       = f.co2 * 1.0e-6;
+    c.radiation = c.ppfd / (kfFEC * 1.0e-6);
+    c.RH        = calc_rh_vpd(c.vpd, c.TairC);
+    c.d13c_atm  = f.d13c_atm;
+    out.push_back(c);
+  }
+  return out;
+}
+
 // ---- Driver loop skeleton --------------------------------------------------
 
 void run_biomee_bysite_core(const BiomeEInputs& in,
@@ -173,14 +213,52 @@ void run_biomee_bysite_core(const BiomeEInputs& in,
                            nan);
   out_aggregated.assign(static_cast<size_t>(n_annual) * n_aggregated_cols, nan);
 
-  // Steering driver loop (mirrors biomee_f yearloop). The per-year ecosystem
-  // dynamics (biosphere_annual) are not ported yet, so no output is written;
-  // the loop is kept to freeze the control flow and to exercise get_steering.
+  // Aggregated landscape: fractional LU tiles + product pools.
+  AggregatedTile aggregat;
+  aggregat.set_inputs(&in);
+  aggregat.initialize();
+
   const SteeringParameters& steer = in.params_siml.steering;
   for (int yr = 1; yr <= steer.runyears; ++yr) {
     const SteeringState st = get_steering(yr, steer);
-    (void)st;  // dynamics TODO -- see biomee.h "Not yet ported".
+
+    const std::vector<ClimateStep> climate =
+        getclimate(in.forcing, in.steps_per_day, st.climateyear_idx);
+
+    // LULUC transitions (single-LU case is a no-op).
+    OrgPool export_luc;
+    if (!st.spinup && st.forcingyear_idx <= in.n_lu_tr_years && n_lu > 1) {
+      std::vector<double> luc_year(n_lu * n_lu, 0.0);
+      for (int i = 0; i < n_lu; ++i) {
+        for (int j = 0; j < n_lu; ++j) {
+          const size_t idx = static_cast<size_t>(st.forcingyear_idx - 1) * n_lu * n_lu +
+                             static_cast<size_t>(j) * n_lu + i;
+          if (idx < in.luc_forcing.size()) {
+            luc_year[j * n_lu + i] = in.luc_forcing[idx];
+          }
+        }
+      }
+      export_luc = aggregat.update_lu_fractions(luc_year);
+    }
+    aggregat.prod_pools.update(export_luc);
+
+    for (int lu = 0; lu < n_lu; ++lu) {
+      if (aggregat.tiles[lu].non_empty()) {
+        biosphere_annual(st, climate, aggregat.tiles[lu].vegn);
+      }
+    }
+
+    aggregat.populate_outarrays(st.year, out_aggregated, out_annual_tile);
+
+    if (st.cohort_reporting) {
+      aggregat.populate_outcohorts(st.cohort_report_idx, out_annual_cohort);
+    }
+    if (st.daily_reporting && n_daily > 0) {
+      aggregat.populate_outdaily(st.daily_report_idx, out_daily_tile);
+    }
   }
+
+  aggregat.shut_down();
 }
 
 // ---- Rcpp population helpers ----------------------------------------------
