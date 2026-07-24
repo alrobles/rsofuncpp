@@ -158,6 +158,13 @@ cost_rmse_pmodel <- function(
     parallel = FALSE,
     ncores = 2
 ) {
+  checkmate::assert_data_frame(obs, min.rows = 1L)
+  checkmate::assert_data_frame(drivers, min.rows = 1L)
+  checkmate::assert_character(targets, min.len = 1L)
+  checkmate::assert_flag(parallel)
+  checkmate::assert_int(ncores, lower = 1L)
+  if (!is.null(target_weights)) checkmate::assert_numeric(target_weights, names = "named")
+
   calib_names <- .const_calib_param_names()
   if ((length(par) + length(par_fixed)) != length(calib_names)) {
     stop("par and par_fixed do not match the required P-model parameters.")
@@ -203,6 +210,12 @@ cost_likelihood_pmodel <- function(
     parallel = FALSE,
     ncores = 2
 ) {
+  checkmate::assert_data_frame(obs, min.rows = 1L)
+  checkmate::assert_data_frame(drivers, min.rows = 1L)
+  checkmate::assert_character(targets, min.len = 1L)
+  checkmate::assert_flag(parallel)
+  checkmate::assert_int(ncores, lower = 1L)
+
   calib_names <- .const_calib_param_names()
   if ((length(par) + length(par_fixed)) != (length(calib_names) + length(targets))) {
     stop("par and par_fixed do not match the required P-model parameters plus target error terms.")

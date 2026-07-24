@@ -14,8 +14,10 @@ Description:
     A drop-in C++17 replacement for the 'rsofun' R package
     (Stocker et al. 2020 <doi:10.5194/gmd-13-1545-2020>),
     removing the Fortran 90 dependency while preserving the same R API
-    and validation data. Provides the P-model and BiomeE ecosystem
-    simulators with 'Rcpp' and 'RcppParallel' backends.
+    and validation data. It provides the P-model and BiomeE ecosystem
+    simulators with 'Rcpp' and 'RcppParallel' backends. Reference
+    implementations in base R are retained and cross-language parity
+    tests ensure numerical equivalence with the original Fortran code.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true

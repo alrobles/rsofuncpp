@@ -28,6 +28,33 @@ run_pmodel_cpp_bysite <- function(
     makecheck = TRUE,
     verbose = TRUE
 ) {
+  checkmate::assert_string(sitename)
+  checkmate::assert_flag(makecheck)
+  checkmate::assert_flag(verbose)
+  checkmate::assert_data_frame(forcing, min.rows = 1L)
+  checkmate::assert_list(params_modl, names = "named")
+  checkmate::assert_names(
+    names(params_modl),
+    must.include = c(
+      "kphio", "kphio_par_a", "kphio_par_b",
+      "soilm_thetastar", "soilm_betao",
+      "beta_unitcostratio", "rd_to_vcmax",
+      "tau_acclim", "kc_jmax"
+    )
+  )
+
+  if (is.data.frame(params_siml)) {
+    checkmate::assert_data_frame(params_siml, nrows = 1L)
+  } else {
+    checkmate::assert_list(params_siml, names = "named")
+  }
+
+  if (is.data.frame(site_info)) {
+    checkmate::assert_data_frame(site_info, nrows = 1L)
+  } else {
+    checkmate::assert_list(site_info, names = "named")
+  }
+
   # Coerce one-row data frames to scalar lists
   if (is.data.frame(params_siml)) {
     params_siml <- lapply(as.list(params_siml[1L, , drop = FALSE]), function(x) x[[1L]])
@@ -159,12 +186,16 @@ runread_pmodel_cpp <- function(
     makecheck = TRUE,
     parallel = FALSE
 ) {
+  checkmate::assert_flag(parallel)
+  checkmate::assert_flag(makecheck)
+  checkmate::assert_data_frame(drivers, min.rows = 1L)
+  checkmate::assert_names(
+    names(drivers),
+    must.include = c("sitename", "params_siml", "site_info", "forcing")
+  )
+  checkmate::assert_list(par, names = "named")
   if (parallel) {
     stop("parallel runread not yet supported")
-  }
-  if (!(is.data.frame(drivers) &&
-        all(c("sitename", "params_siml", "site_info", "forcing") %in% names(drivers)))) {
-    stop("drivers must be a data frame with columns sitename, params_siml, site_info, forcing")
   }
   n <- nrow(drivers)
   out_list <- vector("list", n)

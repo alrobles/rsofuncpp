@@ -27,9 +27,12 @@ calib_sofun <- function(
     optim_out = TRUE,
     ...
 ) {
-  if (missing(obs) || missing(drivers) || missing(settings)) {
-    stop("missing input arguments, please check all parameters")
-  }
+  checkmate::assert_data_frame(drivers, min.rows = 1L)
+  checkmate::assert_data_frame(obs, min.rows = 1L)
+  checkmate::assert_list(settings, names = "named")
+  checkmate::assert_names(names(settings), must.include = c("method", "par", "metric", "control"))
+  checkmate::assert_string(settings$method)
+  checkmate::assert_flag(optim_out)
 
   if (!is.data.frame(obs) || nrow(obs) == 0) {
     warning("no validation data available, returning NA parameters")
