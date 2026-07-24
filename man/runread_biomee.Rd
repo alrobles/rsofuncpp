@@ -17,6 +17,8 @@ A data frame with one row per site: a \code{sitename} column and one
   column per land unit (named \code{data} when a single land unit is used).
 }
 \description{
-Public entry point mirroring \code{rsofun::runread_biomee_f()}. Currently
-dispatches to the pure-R Stage 1 reference \code{\link{runread_biomee_r}}.
+Public entry point mirroring \code{rsofun::runread_biomee_f()}. Dispatches
+to the C++17 backend \code{\link{runread_biomee_cpp}} once it is ready
+(\code{biomee_cpp_ready()} is \code{TRUE}); otherwise falls back to the
+validated pure-R Stage 1 reference \code{\link{runread_biomee_r}}.
 }

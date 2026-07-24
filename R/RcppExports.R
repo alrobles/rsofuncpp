@@ -5,6 +5,64 @@ biomee_cpp_ready <- function() {
     .Call(`_rsofuncpp_biomee_cpp_ready`)
 }
 
+#' Compute BiomeE species derived parameters (C++ backend)
+#'
+#' Thin wrapper exposing the C++17 translation of rsofun's
+#' \code{init_pft_data} / \code{init_derived_species_data}. Used by the
+#' cross-language tests.
+#'
+#' @param params_species Numeric matrix (one species per row, 55 columns in
+#'   the \code{prepare_params_species} order).
+#' @return A numeric matrix, one row per species, with the derived columns
+#'   \code{LAImax, underLAImax, SRA, alphaBM, Vmax, LNA, CNleaf0, leafLS,
+#'   phenotype, alpha_L, root_frac1, root_frac2, root_frac3}.
+#' @keywords internal
+biomee_derived_species_cpp <- function(params_species) {
+    .Call(`_rsofuncpp_biomee_derived_species_cpp`, params_species)
+}
+
+#' Compute BiomeE simulation steering table (C++ backend)
+#'
+#' Thin wrapper exposing the C++17 translation of rsofun's
+#' \code{get_steering} / \code{get_cycleyear} for every simulation year. Used
+#' by the cross-language tests.
+#'
+#' @param spinupyears Integer number of spinup years.
+#' @param nyeartrend Integer number of transient years.
+#' @param firstyeartrend Integer AD year of the first transient year.
+#' @param recycle Integer length of the climate recycling period.
+#' @param do_spinup Logical; whether spinup is performed.
+#' @param do_daily_reporting Logical; whether daily reporting is on.
+#' @return A numeric matrix, one row per simulation year, with columns
+#'   \code{year, climateyear, climateyear_idx, forcingyear, forcingyear_idx,
+#'   outyear, spinup, daily_reporting, cohort_reporting, daily_report_idx,
+#'   cohort_report_idx}.
+#' @keywords internal
+biomee_steering_cpp <- function(spinupyears, nyeartrend, firstyeartrend, recycle, do_spinup, do_daily_reporting) {
+    .Call(`_rsofuncpp_biomee_steering_cpp`, spinupyears, nyeartrend, firstyeartrend, recycle, do_spinup, do_daily_reporting)
+}
+
+#' Run the BiomeE C++17 backend for a single site (Stage 2 scaffold)
+#'
+#' Populates the C++17 data model from the prepared input matrices and runs
+#' the steering driver loop, returning the four output arrays in the same
+#' shapes as rsofun's \code{biomee_f_C}. The per-day ecosystem dynamics are
+#' not ported yet, so the arrays are NaN-initialised placeholders (see
+#' \code{biomee_cpp_ready()}).
+#'
+#' @param params_siml,site_info,params_tile,params_species,init_cohort,init_soil,forcing,init_lu
+#'   Prepared numeric matrices (see \code{R/run_biomee_bysite_r.R}
+#'   \code{.biomee_prepare_*} helpers).
+#' @param lu_names Character vector of land-unit names.
+#' @param luc_forcing Numeric array (n_lu x n_lu x n_lu_tr_years).
+#' @param n_daily,n_annual,n_annual_trans Output array dimensions.
+#' @return A list of four arrays: daily tile, annual tile, annual cohorts,
+#'   aggregated.
+#' @keywords internal
+run_biomee_bysite_impl <- function(params_siml, site_info, params_tile, params_species, init_cohort, init_soil, forcing, init_lu, lu_names, luc_forcing, n_daily, n_annual, n_annual_trans) {
+    .Call(`_rsofuncpp_run_biomee_bysite_impl`, params_siml, site_info, params_tile, params_species, init_cohort, init_soil, forcing, init_lu, lu_names, luc_forcing, n_daily, n_annual, n_annual_trans)
+}
+
 #' C++ P-model photosynthesis kernel
 #' @keywords internal
 calc_pmodel_cpp <- function(tc, vpd, co2, ppfd, patm, kphio = 0.081785, beta = 146.0, soilmstress = 1.0, c4 = FALSE) {

@@ -49,9 +49,10 @@ A named list of land-unit outputs. If a single land unit is
   and \code{output_annual_cohorts} data frames.
 }
 \description{
-Public entry point mirroring \code{rsofun::run_biomee_f_bysite()}. Currently
-dispatches to the pure-R Stage 1 reference \code{\link{run_biomee_r_bysite}}
-while the C++17 backend is being developed.
+Public entry point mirroring \code{rsofun::run_biomee_f_bysite()}. Dispatches
+to the C++17 backend \code{\link{run_biomee_cpp_bysite}} once it is ready
+(\code{biomee_cpp_ready()} is \code{TRUE}); otherwise falls back to the
+validated pure-R Stage 1 reference \code{\link{run_biomee_r_bysite}}.
 }
 \examples{
 \donttest{
