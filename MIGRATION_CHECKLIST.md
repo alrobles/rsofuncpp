@@ -1,0 +1,56 @@
+# rsofuncpp migration checklist
+
+Checklist of remaining work to consider the `rsofun` → `rsofuncpp` migration complete and CRAN-ready.
+
+## Done
+
+- [x] P-model time series (`run_pmodel_bysite` / `runread_pmodel`) in C++17 with parity ~1e-13 vs Fortran.
+- [x] P-model cost functions (`cost_rmse_pmodel`, `cost_likelihood_pmodel`) and `calib_sofun()` with GenSA.
+- [x] BiomeE full C++17 backend (daily GPP/soil, annual vegetation, mortality, reproduction, SOM, N uptake, LULUC).
+- [x] BiomeE `gs_leuning` and LULUC driver tests passing within `rsofun` tolerances.
+- [x] Cross-language parity tests and transparency tests against `rsofun`.
+- [x] FluxDataKit v3.4.2 per-site `kphio` benchmark (Devin + KU HPC cluster) confirming parity and speedup.
+- [x] Benchmark boxplots and mini-report in `inst/benchmarks/`.
+- [x] GitHub Actions CI (R-CMD-check multi-OS, test-coverage, pkgdown) green.
+- [x] `R CMD check --as-cran --no-manual` passing with 0 errors, 0 warnings.
+
+## Pending
+
+### 1. BiomeE `Density` parity to 1e-5
+
+- [ ] Decide whether to emulate Fortran `real32` arithmetic across the BiomeE core or keep the documented 0.3 % residual.
+- [ ] If emulating `real32`: templatise or cast state variables, allometry, `bl_max`/`plabl`, and soil pools to `float`.
+- [ ] Re-run `biomee_p_model_drivers` parity test and verify `Density` diff < 1e-5.
+
+### 2. BiomeE calibration infrastructure
+
+- [ ] Implement `cost_rmse_biomee()`.
+- [ ] Implement `cost_likelihood_biomee()`.
+- [ ] Extend `calib_sofun()` to accept BiomeE targets and dispatch to the new cost functions.
+- [ ] Add tests with a small BiomeE driver subset (short spin-up) for calibration.
+
+### 3. Bayesian / Stan calibration (optional, pending PI decision)
+
+- [ ] Decide: keep `GenSA`/`BayesianTools` or integrate `cmdstanr`/`rstan`.
+- [ ] If Stan: either rewrite likelihood in Stan or expose the C++ core as an external function with autodiff support.
+- [ ] Add `method = "stan"` to `calib_sofun()` with tests.
+
+### 4. CRAN preflight
+
+- [ ] Write `pmodel_use` vignette.
+- [ ] Write `biomee_use` vignette.
+- [ ] Review and publish `pkgdown` site.
+- [ ] Test on `win-builder` and `R-hub`.
+- [ ] Resolve or document the 5 expected `R CMD check` NOTEs in `cran-comments.md`.
+- [ ] Verify installed package size stays < 5 Mb if possible (currently ~5.5 Mb).
+
+### 5. Documentation & release
+
+- [ ] Update `README.md` status table with final BiomeE parity and calibration status.
+- [ ] Finalise `NEWS.md` and version bump to `0.1.0` CRAN release (or `0.2.0` if BiomeE calibration lands).
+- [ ] Archive a release on Zenodo with a persistent DOI.
+
+## Notes
+
+- Priority order follows `2 > 4 > 1 > 3 > 5`, unless the PI decides to tackle `Density` real32 emulation first.
+- The Fortran `real32` `Density` residual is documented as a numerical artifact of the less-precise Fortran reference in `inst/parity-notes/biomee-density-parity.md`.
