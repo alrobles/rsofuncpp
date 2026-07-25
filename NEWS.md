@@ -1,5 +1,17 @@
 # rsofuncpp 0.1.0 (development)
 
+* BiomeE parameter calibration is now supported through `calib_sofun()`.
+  The dispatcher accepts `metric = cost_rmse_biomee` (or
+  `cost_likelihood_biomee`) and a `settings$par` list for `phiRL`,
+  `LAI_light`, `tf_base` and `par_mort`. Documentation and a testthat
+  case using a short spin-up and `max.call` limit were added.
+
+* Add the `vignettes/pmodel_use.Rmd` vignette, replicating the `rsofun`
+  P-model usage example with the `rsofuncpp` C++17 backend. The vignette
+  runs `runread_pmodel()`, plots GPP with base R graphics, and calibrates
+  `kphio` using `calib_sofun()` + `GenSA`. `knitr` and `rmarkdown` were
+  added to `Suggests` and `VignetteBuilder: knitr` to `DESCRIPTION`.
+
 * Close the residual per-site `kphio` calibration divergence on FluxDataKit
   v3.4.2. The Fortran `calc_optimal_chi` local `mj` has an implicit `SAVE`
   attribute, so it retains its previous value when `vbkg <= 0` (e.g. after the

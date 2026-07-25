@@ -14,6 +14,16 @@ Checklist of remaining work to consider the `rsofun` → `rsofuncpp` migration c
 - [x] GitHub Actions CI (R-CMD-check multi-OS, test-coverage, pkgdown) green.
 - [x] `R CMD check --as-cran --no-manual` passing with 0 errors, 0 warnings.
 
+## Priorities (current)
+
+| Priority | Item | Status |
+|----------|------|--------|
+| 1 | BiomeE calibration in `calib_sofun()` | Done |
+| 2 | Vignette: P-model usage replicating `rsofun` | In progress |
+| 3 | OpenMP parallel multi-site runs for dramatic speedup | Pending |
+| 4 | BiomeE `Density` 0.31 % → 0 % with `real32` emulation | Pending |
+| 5 | Stan prototype for Bayesian calibration | Pending |
+
 ## Pending
 
 ### 1. BiomeE `Density` parity to 1e-5
@@ -24,10 +34,10 @@ Checklist of remaining work to consider the `rsofun` → `rsofuncpp` migration c
 
 ### 2. BiomeE calibration infrastructure
 
-- [ ] Implement `cost_rmse_biomee()`.
-- [ ] Implement `cost_likelihood_biomee()`.
-- [ ] Extend `calib_sofun()` to accept BiomeE targets and dispatch to the new cost functions.
-- [ ] Add tests with a small BiomeE driver subset (short spin-up) for calibration.
+- [x] Implement `cost_rmse_biomee()`.
+- [x] Implement `cost_likelihood_biomee()`.
+- [x] Extend `calib_sofun()` to accept BiomeE targets and dispatch to the new cost functions.
+- [x] Add tests with a small BiomeE driver subset (short spin-up) for calibration.
 
 ### 3. Bayesian / Stan calibration (optional, pending PI decision)
 
@@ -41,8 +51,8 @@ Checklist of remaining work to consider the `rsofun` → `rsofuncpp` migration c
 - [ ] Write `biomee_use` vignette.
 - [ ] Review and publish `pkgdown` site.
 - [ ] Test on `win-builder` and `R-hub`.
-- [ ] Resolve or document the 5 expected `R CMD check` NOTEs in `cran-comments.md`.
-- [ ] Verify installed package size stays < 5 Mb if possible (currently ~5.5 Mb).
+- [x] Resolve or document the `R CMD check` NOTEs in `cran-comments.md`.
+- [x] Verify installed package size; current build is below the NOTE threshold.
 
 ### 5. Documentation & release
 

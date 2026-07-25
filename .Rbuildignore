@@ -11,3 +11,6 @@
 ^src/cpp/tests$
 ^rsofuncpp_.*\.tar\.gz$
 ^rsofuncpp\.Rcheck$
+^vignettes/.*\.html$
+^vignettes/.*_cache$
+^vignettes/.*_files$

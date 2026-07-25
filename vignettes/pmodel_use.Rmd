@@ -1,0 +1,181 @@
+---
+title: "P-model usage"
+author: "Angel Luis Robles Fernandez, Benjamin Stocker, Koen Hufkens"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{P-model usage}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\usepackage[utf8]{inputenc}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.align = "center",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+The `rsofuncpp` package provides a C++17 reimplementation of the `rsofun` 
+ecosystem model framework (Stocker et al. 2020). It keeps the same public 
+R API as `rsofun` but replaces the Fortran 90 backend with `Rcpp` / 
+`RcppParallel`. The package includes both the light-use P-model and the 
+vegetation-demography BiomeE model.
+
+This vignette replicates the `rsofun` P-model usage example for GPP flux 
+data from the FR-Pue fluxnet site.
+
+## Demo data
+
+Two demo datasets are included to run and validate P-model output against GPP 
+observations:
+
+```{r}
+library(rsofuncpp)
+
+p_model_drivers
+
+p_model_validation
+```
+
+These are real data from the French FR-Pue fluxnet site. Information about 
+data structure, variable names, units and meaning can be found in the help 
+pages `?p_model_drivers` and `?p_model_validation`.
+
+## Running the model
+
+With all data prepared we can run the P-model using `runread_pmodel()`. This 
+function takes the nested driver data structure and runs the model site by 
+site, returning nested model output that matches the input drivers.
+
+```{r}
+# Define model parameter values. Initial kphio is deliberately too high for
+# demonstration purposes.
+params_modl <- list(
+  kphio              = 5.000000e-02,
+  kphio_par_a        = -2.289344e-03,
+  kphio_par_b        = 1.525094e+01,
+  soilm_thetastar    = 1.577507e+02,
+  soilm_betao        = 1.169702e-04,
+  beta_unitcostratio = 146.0,
+  rd_to_vcmax        = 0.014,
+  tau_acclim         = 20.0,
+  kc_jmax            = 0.41
+)
+
+# Run the model for these parameters.
+output <- runread_pmodel(
+  drivers = p_model_drivers,
+  par     = params_modl
+)
+```
+
+### Plotting output
+
+We can now visualize both the model output and the measured values together. 
+We use base R graphics so the vignette does not introduce additional 
+dependencies.
+
+```{r plot-uncalibrated}
+# Extract model and observations for the first (and only) site.
+mod_df  <- output$data[[1]]
+obs_df  <- p_model_validation$data[[1]]
+
+# Keep the first year for clarity.
+idx_mod  <- 1:365
+idx_obs  <- 1:365
+
+dates    <- mod_df$date[idx_mod]
+gpp_mod  <- mod_df$gpp[idx_mod]
+gpp_obs  <- obs_df$gpp[idx_obs]
+
+plot(
+  dates, gpp_obs,
+  type = "p", pch = 20, col = "black",
+  xlab = "Date",
+  ylab = expression(paste("GPP (g C m"^{-2}, " s"^{-1}, ")")),
+  main = "FR-Pue GPP: observations vs P-model (uncalibrated)"
+)
+lines(dates, gpp_mod, col = "tomato", lwd = 2)
+legend(
+  "topright",
+  legend = c("Observations", "P-model"),
+  col = c("black", "tomato"),
+  pch = c(20, NA),
+  lty = c(NA, 1),
+  lwd = c(NA, 2)
+)
+```
+
+## Calibrating model parameters
+
+To calibrate `kphio` from the FR-Pue observations we set up a `GenSA` 
+optimization using `calib_sofun()`. The number of function calls is kept low 
+here so the vignette builds quickly; in a real analysis increase `max.call` 
+considerably.
+
+```{r calibration}
+settings <- list(
+  method  = "GenSA",
+  metric  = cost_rmse_pmodel,
+  control = list(max.call = 20, verbose = FALSE),
+  par = list(
+    kphio = list(lower = 0.02, upper = 0.2, init = 0.05)
+  )
+)
+
+pars <- calib_sofun(
+  drivers   = p_model_drivers,
+  obs       = p_model_validation,
+  settings  = settings,
+  targets   = "gpp",
+  par_fixed = params_modl[-1]
+)
+
+pars$par
+```
+
+The optimized `kphio` can then be used to rerun the model:
+
+```{r plot-calibrated}
+params_modl$kphio <- pars$par[["kphio"]]
+
+output_new <- runread_pmodel(
+  drivers = p_model_drivers,
+  par     = params_modl
+)
+
+mod_new_df <- output_new$data[[1]]
+gpp_calib  <- mod_new_df$gpp[idx_mod]
+
+plot(
+  dates, gpp_obs,
+  type = "p", pch = 20, col = "black",
+  xlab = "Date",
+  ylab = expression(paste("GPP (g C m"^{-2}, " s"^{-1}, ")")),
+  main = "FR-Pue GPP: observations vs P-model (calibrated)"
+)
+lines(dates, gpp_mod, col = "grey", lwd = 2)
+lines(dates, gpp_calib, col = "tomato", lwd = 2)
+legend(
+  "topright",
+  legend = c("Observations", "P-model (uncalibrated)", "P-model (calibrated)"),
+  col = c("black", "grey", "tomato"),
+  pch = c(20, NA, NA),
+  lty = c(NA, 1, 1),
+  lwd = c(NA, 2, 2)
+)
+```
+
+## Further reading
+
+For details on the optimization algorithms and settings see the manuals of 
+[GenSA](https://cran.r-project.org/package=GenSA) and 
+[BayesianTools](https://github.com/florianhartig/BayesianTools). The companion 
+vignette `biomee_use` demonstrates the BiomeE vegetation-demography model.
+
+To get your own raw data into the structure used within `rsofuncpp`, see 
+the R packages [ingestr](https://github.com/geco-bern/ingestr) and 
+[FluxDataKit](https://github.com/geco-bern/FluxDataKit).
