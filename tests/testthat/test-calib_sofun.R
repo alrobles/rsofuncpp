@@ -49,3 +49,36 @@ test_that("calib_sofun errors on unknown method", {
     )
   )
 })
+
+test_that("calib_sofun with GenSA calibrates BiomeE mortality/allometry parameters", {
+  skip_if_not_installed("GenSA")
+
+  # Use a short spin-up to keep the test fast.
+  drivers <- biomee_p_model_drivers
+  drivers$params_siml[[1]]$spinupyears <- 50L
+
+  settings <- list(
+    method = "GenSA",
+    metric = cost_rmse_biomee,
+    control = list(max.call = 5, verbose = FALSE),
+    par = list(
+      phiRL     = list(lower = 0.5, upper = 5.0, init = 3.5),
+      LAI_light = list(lower = 2.0, upper = 8.0, init = 3.5),
+      tf_base   = list(lower = 0.5, upper = 1.5, init = 1.0),
+      par_mort  = list(lower = 0.005, upper = 4.0, init = 0.5)
+    )
+  )
+
+  out <- calib_sofun(
+    drivers  = drivers,
+    obs      = biomee_validation,
+    settings = settings
+  )
+
+  expect_true(is.list(out))
+  expect_true(is.numeric(out$par))
+  expect_named(out$par, c("phiRL", "LAI_light", "tf_base", "par_mort"))
+  expect_true(all(out$par >= sapply(settings$par, `[[`, "lower")))
+  expect_true(all(out$par <= sapply(settings$par, `[[`, "upper")))
+  expect_true(is.finite(out$mod$value))
+})
