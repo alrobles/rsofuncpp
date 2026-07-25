@@ -5,7 +5,12 @@ DATA_DIR="$2"
 
 set -euo pipefail
 
+export FLUXDATAKIT_DATA="${DATA_DIR}/rsofun_driver_data_v3.4.2.rds"
+
 cd "${REPO}"
+
+lib="${DATA_DIR}/R_libs_rsofun_cran"
+rm -rf "${lib}/rsofun" "${lib}/00LOCK-rsofun" "${lib}/multidplyr" "${lib}/00LOCK-multidplyr"
 
 cat > /tmp/install_rsofun.R <<'EOF'
 lib <- Sys.getenv("R_LIBS_USER")
@@ -24,20 +29,23 @@ if (!requireNamespace("multidplyr", quietly = TRUE)) {
   install.packages("multidplyr", repos = "https://cloud.r-project.org", lib = lib)
 }
 
-if (!requireNamespace("rsofun", quietly = TRUE)) {
-  message("Installing rsofun from CRAN")
-  install.packages(
-    "rsofun",
-    repos        = "https://cloud.r-project.org",
-    lib          = lib,
-    dependencies = TRUE
-  )
-} else {
-  message("rsofun already installed; skipping")
+# Always reinstall rsofun from CRAN so the baseline uses the published
+# Fortran .so and not a stale local build.
+if (requireNamespace("rsofun", quietly = TRUE)) {
+  message("Removing existing rsofun installation")
+  remove.packages("rsofun", lib = lib)
 }
+message("Installing rsofun from CRAN")
+install.packages(
+  "rsofun",
+  repos        = "https://cloud.r-project.org",
+  lib          = lib,
+  dependencies = TRUE,
+  INSTALL_opts = c("--no-staged-install")
+)
 EOF
 
 Rscript /tmp/install_rsofun.R
 
 cd "${REPO}/inst/benchmarks"
-Rscript rsofun_baseline.R 337 "${DATA_DIR}/rsofun_baseline_results.csv"
+Rscript rsofun_direct_baseline.R 337 "${DATA_DIR}/rsofun_direct_baseline_results.csv"

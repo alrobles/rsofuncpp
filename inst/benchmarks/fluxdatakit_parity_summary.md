@@ -40,6 +40,28 @@ The remaining `kphio` differences are within the tolerance of the GenSA
 stopping criterion; the final RMSE values agree to better than 1e-5 for all
 sites, confirming numerical parity of the P-model implementation.
 
+## KU HPC cluster run
+
+The same benchmark was also executed on the KU HPC cluster (Slurm, `sixhour`
+partition, Apptainer `geospatial_latest.sif`):
+
+| Metric | Value |
+|---|---|
+| C++ Slurm job | 25253930 |
+| Fortran Slurm job | 25253931 |
+| Sites | 337 |
+| `kphio` max absolute difference | 2.32e-05 |
+| `kphio` mean absolute difference | 1.18e-06 |
+| Sites with `kphio` difference > 1e-5 | 6 |
+| Final RMSE max absolute difference | 8.52e-06 |
+| Mean C++ calibration time | 1.42 s |
+| Mean Fortran calibration time | 2.61 s |
+| Calibration speedup (Fortran / C++) | 1.84x |
+
+The cluster confirms the Devin results. The raw `.rds` forcing data is
+`gitignore`d on the cluster; the benchmark scripts and result CSVs live in
+`inst/benchmarks/`.
+
 ## Notes
 
 - The Fortran `calc_optimal_chi` local variable `mj` has an implicit `SAVE`

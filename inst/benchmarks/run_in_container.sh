@@ -5,7 +5,12 @@ DATA_DIR="$2"
 
 set -euo pipefail
 
+export FLUXDATAKIT_DATA="${DATA_DIR}/rsofun_driver_data_v3.4.2.rds"
+
 cd "${REPO}"
+
+lib="${DATA_DIR}/R_libs"
+rm -rf "${lib}/rsofuncpp" "${lib}/00LOCK-rsofuncpp"
 
 cat > /tmp/install_rsofuncpp.R <<'EOF'
 lib <- Sys.getenv("R_LIBS_USER")
@@ -20,14 +25,15 @@ if (length(missing) > 0) {
   install.packages(missing, repos = "https://cloud.r-project.org", lib = lib)
 }
 
-# Install rsofuncpp from source only if it is not already present.
-# Remove this block if you need to force a rebuild after changing the package.
-if (!requireNamespace("rsofuncpp", quietly = TRUE)) {
-  message("Installing rsofuncpp from ", getwd(), " into ", lib)
-  install.packages(".", repos = NULL, type = "source", lib = lib)
-} else {
-  message("rsofuncpp already installed; skipping source reinstall")
+# Always reinstall rsofuncpp from source so the container uses the exact
+# code in this checkout (the installed user library may be stale).
+if (requireNamespace("rsofuncpp", quietly = TRUE)) {
+  message("Removing existing rsofuncpp installation")
+  remove.packages("rsofuncpp", lib = lib)
 }
+message("Installing rsofuncpp from ", getwd(), " into ", lib)
+install.packages(".", repos = NULL, type = "source", lib = lib,
+                 INSTALL_opts = c("--no-staged-install"))
 EOF
 
 Rscript /tmp/install_rsofuncpp.R
