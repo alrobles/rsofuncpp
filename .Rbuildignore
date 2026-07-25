@@ -2,6 +2,7 @@
 ^\.Rproj\.user$
 ^README\.Rmd$
 ^cran-comments\.md$
+^MIGRATION_CHECKLIST\.md$
 ^\.github$
 ^DESIGN\.md$
 ^data-raw$
