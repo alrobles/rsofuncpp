@@ -9,6 +9,9 @@ export FLUXDATAKIT_DATA="${DATA_DIR}/rsofun_driver_data_v3.4.2.rds"
 
 cd "${REPO}"
 
+lib="${DATA_DIR}/R_libs"
+rm -rf "${lib}/rsofuncpp" "${lib}/00LOCK-rsofuncpp"
+
 cat > /tmp/install_rsofuncpp.R <<'EOF'
 lib <- Sys.getenv("R_LIBS_USER")
 if (nchar(lib) == 0 || !dir.exists(lib)) {
@@ -29,7 +32,8 @@ if (requireNamespace("rsofuncpp", quietly = TRUE)) {
   remove.packages("rsofuncpp", lib = lib)
 }
 message("Installing rsofuncpp from ", getwd(), " into ", lib)
-install.packages(".", repos = NULL, type = "source", lib = lib)
+install.packages(".", repos = NULL, type = "source", lib = lib,
+                 INSTALL_opts = c("--no-staged-install"))
 EOF
 
 Rscript /tmp/install_rsofuncpp.R

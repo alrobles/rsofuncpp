@@ -9,6 +9,9 @@ export FLUXDATAKIT_DATA="${DATA_DIR}/rsofun_driver_data_v3.4.2.rds"
 
 cd "${REPO}"
 
+lib="${DATA_DIR}/R_libs_rsofun_cran"
+rm -rf "${lib}/rsofun" "${lib}/00LOCK-rsofun" "${lib}/multidplyr" "${lib}/00LOCK-multidplyr"
+
 cat > /tmp/install_rsofun.R <<'EOF'
 lib <- Sys.getenv("R_LIBS_USER")
 if (nchar(lib) == 0 || !dir.exists(lib)) {
@@ -37,7 +40,8 @@ install.packages(
   "rsofun",
   repos        = "https://cloud.r-project.org",
   lib          = lib,
-  dependencies = TRUE
+  dependencies = TRUE,
+  INSTALL_opts = c("--no-staged-install")
 )
 EOF
 
