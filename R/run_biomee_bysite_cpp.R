@@ -13,22 +13,22 @@
 # to the validated Fortran-backed reference.
 
 .run_biomee_cpp_bysite <- function(
-    sitename,
-    params_siml,
-    site_info,
-    forcing,
-    params_tile,
-    params_species,
-    init_cohort,
-    init_soil,
-    init_lu = NULL,
-    luc_forcing = NULL,
-    makecheck = TRUE) {
-
+  sitename,
+  params_siml,
+  site_info,
+  forcing,
+  params_tile,
+  params_species,
+  init_cohort,
+  init_soil,
+  init_lu = NULL,
+  luc_forcing = NULL,
+  makecheck = TRUE
+) {
   ndayyear <- .ndayyear_biomee
 
   params_siml <- .as_param_list(params_siml)
-  site_info   <- as.data.frame(site_info)
+  site_info <- as.data.frame(site_info)
 
   if ("tc_home" %in% names(site_info)) {
     stop("Unexpectedly received site_info$tc_home; it is calculated internally.")
@@ -44,10 +44,10 @@
 
   params_siml <- .biomee_build_params_siml(params_siml, forcing_years, makecheck)
 
-  init_lu     <- .biomee_build_init_lu(init_lu)
+  init_lu <- .biomee_build_init_lu(init_lu)
   luc_forcing <- .biomee_build_luc_forcing(luc_forcing, nrow(init_lu))
 
-  n_daily  <- if (params_siml$do_daily_diagnostics) {
+  n_daily <- if (params_siml$do_daily_diagnostics) {
     params_siml$nyeartrend * ndayyear
   } else {
     0
@@ -103,18 +103,18 @@
 #' )
 #' }
 run_biomee_cpp_bysite <- function(
-    sitename,
-    params_siml,
-    site_info,
-    forcing,
-    params_tile,
-    params_species,
-    init_cohort,
-    init_soil,
-    init_lu = NULL,
-    luc_forcing = NULL,
-    makecheck = TRUE) {
-
+  sitename,
+  params_siml,
+  site_info,
+  forcing,
+  params_tile,
+  params_species,
+  init_cohort,
+  init_soil,
+  init_lu = NULL,
+  luc_forcing = NULL,
+  makecheck = TRUE
+) {
   checkmate::assert_data_frame(forcing)
   checkmate::assert_true("date" %in% names(forcing))
   checkmate::assert_flag(makecheck)

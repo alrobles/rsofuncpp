@@ -24,15 +24,15 @@ test_that("runread_pmodel parallel and sequential results are identical", {
 
   out_seq <- runread_pmodel(
     drivers = drivers_multi,
-    par     = params_modl,
+    par = params_modl,
     parallel = FALSE
   )
 
   out_par <- runread_pmodel(
     drivers = drivers_multi,
-    par     = params_modl,
+    par = params_modl,
     parallel = TRUE,
-    ncores   = 2L
+    ncores = 2L
   )
 
   expect_equal(out_seq$sitename, out_par$sitename)

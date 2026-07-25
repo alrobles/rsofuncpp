@@ -2,8 +2,10 @@
 # outputs (produced by the original rsofun package).
 
 test_that("run_biomee_r_bysite reproduces the P-model BiomeE reference", {
-  skip_if_not(biomee_reference_available(),
-              "compiled rsofun Fortran core not available")
+  skip_if_not(
+    biomee_reference_available(),
+    "compiled rsofun Fortran core not available"
+  )
 
   data("biomee_p_model_drivers", package = "rsofuncpp")
   data("biomee_p_model_output", package = "rsofuncpp")
@@ -16,8 +18,10 @@ test_that("run_biomee_r_bysite reproduces the P-model BiomeE reference", {
 })
 
 test_that("run_biomee_r_bysite reproduces the gs_leuning BiomeE reference", {
-  skip_if_not(biomee_reference_available(),
-              "compiled rsofun Fortran core not available")
+  skip_if_not(
+    biomee_reference_available(),
+    "compiled rsofun Fortran core not available"
+  )
 
   data("biomee_gs_leuning_drivers", package = "rsofuncpp")
   data("biomee_gs_leuning_output", package = "rsofuncpp")
@@ -30,8 +34,10 @@ test_that("run_biomee_r_bysite reproduces the gs_leuning BiomeE reference", {
 })
 
 test_that("run_biomee_r_bysite reproduces the LULUC BiomeE reference", {
-  skip_if_not(biomee_reference_available(),
-              "compiled rsofun Fortran core not available")
+  skip_if_not(
+    biomee_reference_available(),
+    "compiled rsofun Fortran core not available"
+  )
 
   data("biomee_p_model_luluc_drivers", package = "rsofuncpp")
   data("biomee_p_model_luluc_output", package = "rsofuncpp")
@@ -46,13 +52,16 @@ test_that("run_biomee_r_bysite reproduces the LULUC BiomeE reference", {
   for (lu in lu_names) {
     ref_lu <- ref[[lu]][[1]]
     expect_biomee_lu_equal(out[[lu]], ref_lu,
-                           info = paste0("luluc/", lu))
+      info = paste0("luluc/", lu)
+    )
   }
 })
 
 test_that("runread_biomee returns one row per site with land-unit columns", {
-  skip_if_not(biomee_reference_available(),
-              "compiled rsofun Fortran core not available")
+  skip_if_not(
+    biomee_reference_available(),
+    "compiled rsofun Fortran core not available"
+  )
 
   data("biomee_p_model_drivers", package = "rsofuncpp")
 

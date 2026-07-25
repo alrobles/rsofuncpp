@@ -3,10 +3,12 @@
 # rsofun::cost_rmse_pmodel() / rsofun::cost_likelihood_pmodel().
 
 .const_calib_param_names <- function() {
-  c("kphio", "kphio_par_a", "kphio_par_b",
+  c(
+    "kphio", "kphio_par_a", "kphio_par_b",
     "soilm_thetastar", "soilm_betao",
     "beta_unitcostratio", "rd_to_vcmax",
-    "tau_acclim", "kc_jmax")
+    "tau_acclim", "kc_jmax"
+  )
 }
 
 .cost_build_params_modl <- function(par, par_fixed, n_targets = 0) {
@@ -37,7 +39,9 @@
 
 .cost_get_error_terms <- function(par, targets) {
   n <- length(targets)
-  if (n == 0) return(numeric(0))
+  if (n == 0) {
+    return(numeric(0))
+  }
   err <- numeric(n)
   par_nms <- if (is.null(names(par))) character(length(par)) else names(par)
   for (i in seq_len(n)) {
@@ -57,11 +61,11 @@
 #' @noRd
 .run_model_for_cost <- function(drivers, params_modl, parallel, ncores) {
   runread_pmodel(
-    drivers  = drivers,
-    par      = params_modl,
+    drivers = drivers,
+    par = params_modl,
     makecheck = TRUE,
     parallel = parallel,
-    ncores   = ncores
+    ncores = ncores
   )
 }
 
@@ -104,9 +108,9 @@
 
       df_add <- data.frame(
         sitename = s,
-        date     = merged$date,
-        mod      = merged[[paste0(t, "_mod")]],
-        obs      = merged[[t]],
+        date = merged$date,
+        mod = merged[[paste0(t, "_mod")]],
+        obs = merged[[t]],
         stringsAsFactors = FALSE
       )
       out[[t]] <- rbind(out[[t]], df_add)
@@ -123,8 +127,8 @@
 
       df_add <- data.frame(
         sitename = s,
-        mod      = mod_mean,
-        obs      = obs_val,
+        mod = mod_mean,
+        obs = obs_val,
         stringsAsFactors = FALSE
       )
       out[[t]] <- rbind(out[[t]], df_add)
@@ -151,14 +155,14 @@
 #' @return Scalar RMSE (or weighted average across targets).
 #' @export
 cost_rmse_pmodel <- function(
-    par,
-    obs,
-    drivers,
-    targets,
-    par_fixed = NULL,
-    target_weights = NULL,
-    parallel = FALSE,
-    ncores = 2
+  par,
+  obs,
+  drivers,
+  targets,
+  par_fixed = NULL,
+  target_weights = NULL,
+  parallel = FALSE,
+  ncores = 2
 ) {
   checkmate::assert_data_frame(obs, min.rows = 1L)
   checkmate::assert_data_frame(drivers, min.rows = 1L)
@@ -179,7 +183,9 @@ cost_rmse_pmodel <- function(
 
   rmse <- vapply(targets, function(t) {
     d <- prepared[[t]]
-    if (nrow(d) == 0) return(NA_real_)
+    if (nrow(d) == 0) {
+      return(NA_real_)
+    }
     sqrt(mean((d$mod - d$obs)^2, na.rm = TRUE))
   }, numeric(1L))
 
@@ -204,13 +210,13 @@ cost_rmse_pmodel <- function(
 #' @return Scalar log-likelihood.
 #' @export
 cost_likelihood_pmodel <- function(
-    par,
-    obs,
-    drivers,
-    targets,
-    par_fixed = NULL,
-    parallel = FALSE,
-    ncores = 2
+  par,
+  obs,
+  drivers,
+  targets,
+  par_fixed = NULL,
+  parallel = FALSE,
+  ncores = 2
 ) {
   checkmate::assert_data_frame(obs, min.rows = 1L)
   checkmate::assert_data_frame(drivers, min.rows = 1L)
@@ -232,7 +238,9 @@ cost_likelihood_pmodel <- function(
   ll <- vapply(seq_along(targets), function(i) {
     t <- targets[i]
     d <- prepared[[t]]
-    if (nrow(d) == 0) return(0.0)
+    if (nrow(d) == 0) {
+      return(0.0)
+    }
     sum(stats::dnorm(d$mod, mean = d$obs, sd = err[i], log = TRUE), na.rm = TRUE)
   }, numeric(1L))
 

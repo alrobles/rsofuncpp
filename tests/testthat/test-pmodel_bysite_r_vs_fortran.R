@@ -70,7 +70,7 @@ test_that("runread_pmodel returns a nested data frame for bundled drivers", {
 
   out <- runread_pmodel(
     drivers = p_model_drivers,
-    par     = params_modl,
+    par = params_modl,
     makecheck = FALSE
   )
 

@@ -20,13 +20,13 @@
 #' @return A data frame with daily output (23 columns).
 #' @export
 run_pmodel_cpp_bysite <- function(
-    sitename,
-    params_siml,
-    site_info,
-    forcing,
-    params_modl,
-    makecheck = TRUE,
-    verbose = TRUE
+  sitename,
+  params_siml,
+  site_info,
+  forcing,
+  params_modl,
+  makecheck = TRUE,
+  verbose = TRUE
 ) {
   checkmate::assert_string(sitename)
   checkmate::assert_flag(makecheck)
@@ -81,19 +81,19 @@ run_pmodel_cpp_bysite <- function(
   if (is.null(params_siml$spinup)) params_siml$spinup <- params_siml$spinupyears > 0L
   if (is.null(params_siml$nyeartrend)) params_siml$nyeartrend <- nyeartrend
 
-  spinupyears    <- as.integer(params_siml$spinupyears)
-  recycle        <- as.integer(params_siml$recycle)
+  spinupyears <- as.integer(params_siml$spinupyears)
+  recycle <- as.integer(params_siml$recycle)
   firstyeartrend <- as.integer(params_siml$firstyeartrend)
-  do_spinup      <- as.logical(params_siml$spinup)
-  runyears       <- as.integer(spinupyears + as.integer(params_siml$nyeartrend))
+  do_spinup <- as.logical(params_siml$spinup)
+  runyears <- as.integer(spinupyears + as.integer(params_siml$nyeartrend))
 
   # tc_home: mean of the yearly warmest-month mean of daily tmax.
   # This matches rsofun::run_pmodel_f_bysite() and is used in
-  # .calc_ftemp_inst_jmax() / photosynthesis.
+  # .calc_ftemp_inst_jmax() for photosynthesis.
   if (!is.null(site_info$tc_home) && !is.na(site_info$tc_home)) {
     tc_home <- as.numeric(site_info$tc_home)
   } else {
-    year  <- as.numeric(format(forcing$date, "%Y"))
+    year <- as.numeric(format(forcing$date, "%Y"))
     month <- as.numeric(format(forcing$date, "%m"))
     monthly_tmax <- stats::aggregate(
       x   = forcing$tmax,
@@ -131,17 +131,31 @@ run_pmodel_cpp_bysite <- function(
 
   # PFT activation
   fpc_grid_prescr <- 0.0
-  c3 <- TRUE; c4 <- FALSE; grass <- TRUE; tree <- FALSE
+  c3 <- TRUE
+  c4 <- FALSE
+  grass <- TRUE
+  tree <- FALSE
   if (isTRUE(params_siml$lgr3)) {
     fpc_grid_prescr <- 1.0
-    grass <- TRUE; c3 <- TRUE; c4 <- FALSE; tree <- FALSE
+    grass <- TRUE
+    c3 <- TRUE
+    c4 <- FALSE
+    tree <- FALSE
   } else if (isTRUE(params_siml$lgr4)) {
     fpc_grid_prescr <- 1.0
-    grass <- TRUE; c3 <- FALSE; c4 <- TRUE; tree <- FALSE
-  } else if (any(isTRUE(params_siml$ltre), isTRUE(params_siml$ltne),
-                 isTRUE(params_siml$ltrd), isTRUE(params_siml$ltnd))) {
+    grass <- TRUE
+    c3 <- FALSE
+    c4 <- TRUE
+    tree <- FALSE
+  } else if (any(
+    isTRUE(params_siml$ltre), isTRUE(params_siml$ltne),
+    isTRUE(params_siml$ltrd), isTRUE(params_siml$ltnd)
+  )) {
     fpc_grid_prescr <- 1.0
-    tree <- TRUE; c3 <- TRUE; c4 <- FALSE; grass <- FALSE
+    tree <- TRUE
+    c3 <- TRUE
+    c4 <- FALSE
+    grass <- FALSE
   }
 
   par <- as.numeric(c(
@@ -192,14 +206,15 @@ run_pmodel_cpp_bysite <- function(
 #' @param parallel Logical. If \code{TRUE}, sites are processed in parallel.
 #' @param ncores Integer. Number of cores used when \code{parallel = TRUE}.
 #'   Defaults to 2.
-#' @return A data frame with columns \code{sitename}, \code{site_info} and a list column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
+#' @return A data frame with columns \code{sitename}, \code{site_info} and a list
+#'   column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
 #' @export
 runread_pmodel_cpp <- function(
-    drivers,
-    par,
-    makecheck = TRUE,
-    parallel = FALSE,
-    ncores = 2L
+  drivers,
+  par,
+  makecheck = TRUE,
+  parallel = FALSE,
+  ncores = 2L
 ) {
   checkmate::assert_flag(parallel)
   checkmate::assert_flag(makecheck)
@@ -255,9 +270,9 @@ runread_pmodel_cpp <- function(
   }
 
   data.frame(
-    sitename  = drivers$sitename,
+    sitename = drivers$sitename,
     site_info = I(drivers$site_info),
-    data      = I(out_list),
+    data = I(out_list),
     stringsAsFactors = FALSE,
     row.names = NULL
   )

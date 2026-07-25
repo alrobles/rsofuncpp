@@ -17,7 +17,7 @@ test_that("run_pmodel_bysite output matches rsofun Fortran reference", {
 
   drivers <- rsofun::p_model_drivers
 
-  out_r   <- run_pmodel_rsofun(
+  out_r <- run_pmodel_rsofun(
     sitename    = drivers$sitename[1],
     params_siml = drivers$params_siml[[1]],
     site_info   = drivers$site_info[[1]],

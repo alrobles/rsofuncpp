@@ -4,7 +4,7 @@
 \alias{cost_rmse_biomee}
 \title{RMSE cost function for BiomeE}
 \usage{
-cost_rmse_biomee(par, obs, drivers)
+cost_rmse_biomee(par, obs, drivers, verbose = FALSE)
 }
 \arguments{
 \item{par}{A numeric vector of length 4 with parameter values for
@@ -16,6 +16,9 @@ order.}
 
 \item{drivers}{A nested data frame of driver data, for example
 \code{\link{biomee_p_model_drivers}}.}
+
+\item{verbose}{Logical. If \code{TRUE}, prints the parameter vector and cost
+at each call. Defaults to \code{FALSE}.}
 }
 \value{
 The mean squared relative error across the four default targets.

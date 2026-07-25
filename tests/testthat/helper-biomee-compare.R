@@ -35,12 +35,12 @@ run_biomee_rsofun <- function(sitename, params_siml, site_info, forcing,
 
 # Convenience: run a single driver row (list column layout of the bundled data).
 run_biomee_driver_row <- function(runner, drivers, i = 1L,
-                                   spinupyears = NULL, nyeartrend = NULL) {
-  has_lu  <- "init_lu" %in% names(drivers)
+                                  spinupyears = NULL, nyeartrend = NULL) {
+  has_lu <- "init_lu" %in% names(drivers)
   has_luc <- "luc_forcing" %in% names(drivers)
   params_siml <- drivers$params_siml[[i]]
   if (!is.null(spinupyears)) params_siml$spinupyears <- as.integer(spinupyears)
-  if (!is.null(nyeartrend))  params_siml$nyeartrend  <- as.integer(nyeartrend)
+  if (!is.null(nyeartrend)) params_siml$nyeartrend <- as.integer(nyeartrend)
   runner(
     sitename = drivers$sitename[i],
     params_siml = params_siml,
@@ -94,31 +94,31 @@ run_biomee_driver_row <- function(runner, drivers, i = 1L,
 # are sensitive to the same reproduction/mortality timing caveat documented for
 # output_annual_tile$Density, so they need a wider per-column tolerance.
 .biomee_luluc_tol <- list(
-  output_daily_tile     = 5e-2,
-  output_annual_tile    = list(
+  output_daily_tile = 5e-2,
+  output_annual_tile = list(
     .default = 8e-2,
-    seedC     = 0.35,
-    seedN     = 0.35,
-    totseedC  = 0.35,
-    totseedN  = 0.35,
+    seedC = 0.35,
+    seedN = 0.35,
+    totseedC = 0.35,
+    totseedN = 0.35,
     Seedling_C = 0.35,
     Seedling_N = 0.35,
     slowSoilN = 0.15,
-    mineralN  = 0.10,
-    NPPL      = 0.12
+    mineralN = 0.10,
+    NPPL = 0.12
   ),
   output_annual_cohorts = 9e-2,
-  output_annual_cell    = list(
+  output_annual_cell = list(
     .default = 8e-2,
-    seedC     = 0.35,
-    seedN     = 0.35,
-    totseedC  = 0.35,
-    totseedN  = 0.35,
+    seedC = 0.35,
+    seedN = 0.35,
+    totseedC = 0.35,
+    totseedN = 0.35,
     Seedling_C = 0.35,
     Seedling_N = 0.35,
     slowSoilN = 0.15,
-    mineralN  = 0.10,
-    NPPL      = 0.12
+    mineralN = 0.10,
+    NPPL = 0.12
   )
 )
 
@@ -134,11 +134,15 @@ expect_biomee_lu_equal <- function(got, ref, tol = .biomee_default_tol,
   # numeric (used for all numeric columns) or a named list with a `.default`
   # entry plus optional per-column overrides.
   compare_table <- function(gg, rr, tbl_name, tbl_tol, info_prefix) {
-    if (!is.data.frame(rr)) return()
+    if (!is.data.frame(rr)) {
+      return()
+    }
     testthat::expect_equal(dim(gg), dim(rr),
-                           info = paste(info_prefix, tbl_name, "dim"))
+      info = paste(info_prefix, tbl_name, "dim")
+    )
     testthat::expect_equal(colnames(gg), colnames(rr),
-                           info = paste(info_prefix, tbl_name, "names"))
+      info = paste(info_prefix, tbl_name, "names")
+    )
     default_tol <- if (is.list(tbl_tol)) {
       if (is.null(tbl_tol[[".default"]])) 1e-2 else tbl_tol[[".default"]]
     } else {
@@ -156,8 +160,10 @@ expect_biomee_lu_equal <- function(got, ref, tol = .biomee_default_tol,
         } else {
           default_tol
         }
-        testthat::expect_equal(gg[[cn]], rr[[cn]], tolerance = col_tol,
-                               info = paste(info_prefix, tbl_name, cn))
+        testthat::expect_equal(gg[[cn]], rr[[cn]],
+          tolerance = col_tol,
+          info = paste(info_prefix, tbl_name, cn)
+        )
       }
     }
   }
@@ -182,14 +188,18 @@ expect_biomee_lu_equal <- function(got, ref, tol = .biomee_default_tol,
       } else {
         1e-2
       }
-      compare_table(g$output_annual_cell, r$output_annual_cell,
-                    "output_annual_cell", tbl_tol, paste(info, part))
+      compare_table(
+        g$output_annual_cell, r$output_annual_cell,
+        "output_annual_cell", tbl_tol, paste(info, part)
+      )
       next
     }
 
     # Per-LU tables
-    for (tbl in c("output_daily_tile", "output_annual_tile",
-                  "output_annual_cohorts")) {
+    for (tbl in c(
+      "output_daily_tile", "output_annual_tile",
+      "output_annual_cohorts"
+    )) {
       if (!tbl %in% names(r)) next
       tbl_tol <- if (tbl %in% names(tol)) tol[[tbl]] else 1e-2
       compare_table(g[[tbl]], r[[tbl]], tbl, tbl_tol, paste(info, part))

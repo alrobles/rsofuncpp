@@ -62,7 +62,7 @@ test_that("cost_rmse_pmodel matches hand-computed RMSE", {
 
   out <- runread_pmodel(
     drivers = rsofuncpp::p_model_drivers,
-    par     = params_modl,
+    par = params_modl,
     makecheck = FALSE
   )
 

@@ -221,29 +221,29 @@
 
 .calc_density_h2o_r <- function(tc, press) {
   po <- 0.99983952 +
-    6.788260e-5  * tc -
-    9.08659e-6   * tc^2 +
-    1.022130e-7  * tc^3 -
-    1.35439e-9   * tc^4 +
+    6.788260e-5 * tc -
+    9.08659e-6 * tc^2 +
+    1.022130e-7 * tc^3 -
+    1.35439e-9 * tc^4 +
     1.471150e-11 * tc^5 -
-    1.11663e-13  * tc^6 +
+    1.11663e-13 * tc^6 +
     5.044070e-16 * tc^7 -
-    1.00659e-18  * tc^8
+    1.00659e-18 * tc^8
   ko <- 19652.17 +
-    148.1830   * tc -
-    2.29995    * tc^2 +
-    0.01281    * tc^3 -
+    148.1830 * tc -
+    2.29995 * tc^2 +
+    0.01281 * tc^3 -
     4.91564e-5 * tc^4 +
-    1.035530e-7* tc^5
+    1.035530e-7 * tc^5
   ca <- 3.26138 +
-    5.223e-4  * tc +
-    1.324e-4  * tc^2 -
-    7.655e-7  * tc^3 +
+    5.223e-4 * tc +
+    1.324e-4 * tc^2 -
+    7.655e-7 * tc^3 +
     8.584e-10 * tc^4
   cb <- 7.2061e-5 -
-    5.8948e-6  * tc +
+    5.8948e-6 * tc +
     8.69900e-8 * tc^2 -
-    1.0100e-9  * tc^3 +
+    1.0100e-9 * tc^3 +
     4.3220e-12 * tc^4
   pbar <- 1.0e-5 * press
   1000.0 * po * (ko + ca * pbar + cb * pbar^2) /
@@ -266,13 +266,13 @@
     (1.67752 + 2.20462 / tbar + 0.6366564 / tbar2 - 0.241605 / tbar3)
 
   h_array <- matrix(c(
-     0.520094,   0.0850895, -1.08374,   -0.289555,  0.0,       0.0,
-     0.222531,   0.999115,   1.88797,     1.26613,   0.0,       0.120573,
-    -0.281378,  -0.906851,  -0.772479,   -0.489837, -0.257040, 0.0,
-     0.161913,   0.257399,   0.0,         0.0,       0.0,       0.0,
-    -0.0325372,  0.0,       0.0,         0.0698452, 0.0,       0.0,
-     0.0,        0.0,       0.0,         0.0,       0.00872102,0.0,
-     0.0,        0.0,       0.0,        -0.00435673,0.0,      -0.000593264
+    0.520094, 0.0850895, -1.08374, -0.289555, 0.0, 0.0,
+    0.222531, 0.999115, 1.88797, 1.26613, 0.0, 0.120573,
+    -0.281378, -0.906851, -0.772479, -0.489837, -0.257040, 0.0,
+    0.161913, 0.257399, 0.0, 0.0, 0.0, 0.0,
+    -0.0325372, 0.0, 0.0, 0.0698452, 0.0, 0.0,
+    0.0, 0.0, 0.0, 0.0, 0.00872102, 0.0,
+    0.0, 0.0, 0.0, -0.00435673, 0.0, -0.000593264
   ), nrow = 7, ncol = 6, byrow = TRUE)
 
   ctbar <- (1.0 / tbar) - 1.0
@@ -377,8 +377,6 @@
     tc_ref <- 0.44 * tc + 24.92
     ftemp_inst_vcmax <- .calc_ftemp_inst_vcmax_r(tc, tc, tc_ref)
     vcmax <- vcmax_star * ftemp_inst_vcmax
-    jmax_over_vcmax <- (8.0 * theta * omega) / (optchi$mjoc * omega_star)
-    jmax_prime <- jmax_over_vcmax * vcmax
     lue <- .c_molmass * kphio * m * omega_star / (8.0 * theta)
   } else {
     mprime <- optchi$mj
@@ -452,13 +450,16 @@
   ranm <- .radians(anm)
 
   ranv <- (ranm + (2.0 * ke - xec / 4.0) * sin(ranm) +
-           5.0 / 4.0 * xee * sin(2.0 * ranm) +
-           13.0 / 12.0 * xec * sin(3.0 * ranm))
+    5.0 / 4.0 * xee * sin(2.0 * ranm) +
+    13.0 / 12.0 * xec * sin(3.0 * ranm))
   anv <- .degrees(ranv)
 
   lambda <- anv + komega
-  if (lambda < 0.0) lambda <- lambda + 360.0
-  else if (lambda > 360.0) lambda <- lambda - 360.0
+  if (lambda < 0.0) {
+    lambda <- lambda + 360.0
+  } else if (lambda > 360.0) {
+    lambda <- lambda - 360.0
+  }
 
   nu <- lambda - komega
   if (nu < 0.0) nu <- nu + 360.0
@@ -544,12 +545,12 @@
 
   tile_fluxes$canopy$drn <- (.secs_per_day / .pi) *
     (hn * (.pi / 180.0) * (tile_fluxes$canopy$rw * grid$ru - tile_fluxes$canopy$rnl) +
-     tile_fluxes$canopy$rw * grid$rv * .dgsin(hn))
+      tile_fluxes$canopy$rw * grid$rv * .dgsin(hn))
 
   tile_fluxes$canopy$drnn <- (.secs_per_day / .pi) *
     (.radians(tile_fluxes$canopy$rw * grid$ru * (hs - hn)) +
-     tile_fluxes$canopy$rw * grid$rv * (.dgsin(hs) - .dgsin(hn)) -
-     tile_fluxes$canopy$rnl * (.pi - .radians(hn)))
+      tile_fluxes$canopy$rw * grid$rv * (.dgsin(hs) - .dgsin(hn)) -
+      tile_fluxes$canopy$rnl * (.pi - .radians(hn)))
 
   list(tile_fluxes = tile_fluxes, grid = grid)
 }
@@ -565,16 +566,19 @@
 
 .psychro_r <- function(tc, press) {
   my_tc <- tc
-  if (my_tc < 0) my_tc <- 0.0
-  else if (my_tc > 100) my_tc <- 100.0
+  if (my_tc < 0) {
+    my_tc <- 0.0
+  } else if (my_tc > 100) {
+    my_tc <- 100.0
+  }
 
   cp <- 1.0e3 * (
     1.0045714270 +
-    2.050632750e-3  * my_tc -
-    1.631537093e-4  * my_tc^2 +
-    6.212300300e-6  * my_tc^3 -
-    8.830478888e-8  * my_tc^4 +
-    5.071307038e-10 * my_tc^5
+      2.050632750e-3 * my_tc -
+      1.631537093e-4 * my_tc^2 +
+      6.212300300e-6 * my_tc^3 -
+      8.830478888e-8 * my_tc^4 +
+      5.071307038e-10 * my_tc^5
   )
   lv <- .calc_enthalpy_vap_r(tc)
   cp * .kMa * press / (.kMv * lv)
@@ -613,8 +617,8 @@
   }
   tile_fluxes$canopy$daet <- (24.0 / .pi) *
     (.radians(sw * hi) +
-     rx * rw * grid$rv * (.dgsin(hn) - .dgsin(hi)) +
-     .radians((rx * rw * grid$ru - rx * tile_fluxes$canopy$rnl) * (hn - hi)))
+      rx * rw * grid$rv * (.dgsin(hn) - .dgsin(hi)) +
+      .radians((rx * rw * grid$ru - rx * tile_fluxes$canopy$rnl) * (hn - hi)))
   tile_fluxes$canopy$daet_e <- tile_fluxes$canopy$daet / (tile_fluxes$canopy$econ * 1000)
 
   if (tile_fluxes$canopy$deet > 0.0) {
@@ -821,8 +825,10 @@
   ppfd_memory <- mem$ppfd
   if (ppfd_memory < 1.e-10) ppfd_memory <- 1.0e-5
 
-  kphio_temp <- .calc_kphio_temp_r(mem$temp, c4, params_calib$kphio,
-                                   params_calib$kphio_par_a, params_calib$kphio_par_b)
+  kphio_temp <- .calc_kphio_temp_r(
+    mem$temp, c4, params_calib$kphio,
+    params_calib$kphio_par_a, params_calib$kphio_par_b
+  )
 
   out_pmodel <- .pmodel_r(
     kphio = kphio_temp,
@@ -863,12 +869,12 @@
   tile_fluxes$plant[[pft]]$dtransp <- 0.0
   tile_fluxes$plant[[pft]]$d13c_gpp <- d13c_gpp
   tile_fluxes$plant[[pft]]$vcmax <- out_pmodel$vcmax25 * ftemp_inst_vcmax
-  tile_fluxes$plant[[pft]]$jmax  <- out_pmodel$jmax25 * ftemp_inst_jmax
+  tile_fluxes$plant[[pft]]$jmax <- out_pmodel$jmax25 * ftemp_inst_jmax
   tile_fluxes$plant[[pft]]$vcmax25 <- out_pmodel$vcmax25
-  tile_fluxes$plant[[pft]]$jmax25  <- out_pmodel$jmax25
+  tile_fluxes$plant[[pft]]$jmax25 <- out_pmodel$jmax25
   tile_fluxes$plant[[pft]]$gs_accl <- out_pmodel$gs_setpoint
-  tile_fluxes$plant[[pft]]$chi     <- out_pmodel$chi
-  tile_fluxes$plant[[pft]]$iwue    <- out_pmodel$iwue
+  tile_fluxes$plant[[pft]]$chi <- out_pmodel$chi
+  tile_fluxes$plant[[pft]]$iwue <- out_pmodel$iwue
 
   list(tile = tile, tile_fluxes = tile_fluxes)
 }
@@ -939,13 +945,13 @@
 #' @keywords internal
 #' @noRd
 .run_pmodel_r_bysite <- function(
-    sitename,
-    params_siml,
-    site_info,
-    forcing,
-    params_modl,
-    makecheck = TRUE,
-    verbose = TRUE
+  sitename,
+  params_siml,
+  site_info,
+  forcing,
+  params_modl,
+  makecheck = TRUE,
+  verbose = TRUE
 ) {
   # Coerce one-row data frames to scalar lists to avoid tibble warnings
   if (is.data.frame(params_siml)) {
@@ -960,7 +966,6 @@
   if (is.null(params_siml$outdt)) params_siml$outdt <- 1L
 
   in_ppfd <- !any(is.na(forcing$ppfd))
-  in_netrad <- FALSE
 
   n <- nrow(forcing)
   ndayyear <- .ndayyear
@@ -989,7 +994,7 @@
   if (!is.null(site_info$tc_home) && !is.na(site_info$tc_home)) {
     tc_home <- as.numeric(site_info$tc_home)
   } else {
-    year  <- as.numeric(format(forcing$date, "%Y"))
+    year <- as.numeric(format(forcing$date, "%Y"))
     month <- as.numeric(format(forcing$date, "%m"))
     monthly_tmax <- stats::aggregate(
       x   = forcing$tmax,
@@ -1026,11 +1031,13 @@
   dimnames(force_mat) <- NULL
 
   # Grid and tile
-  grid <- list(lon = as.numeric(site_info$lon),
-               lat = as.numeric(site_info$lat),
-               elv = as.numeric(site_info$elv),
-               nu = 0.0, lambda = 0.0, decl_angle = 0.0, dayl = 0.0,
-               ru = 0.0, rv = 0.0)
+  grid <- list(
+    lon = as.numeric(site_info$lon),
+    lat = as.numeric(site_info$lat),
+    elv = as.numeric(site_info$elv),
+    nu = 0.0, lambda = 0.0, decl_angle = 0.0, dayl = 0.0,
+    ru = 0.0, rv = 0.0
+  )
 
   whc <- as.numeric(site_info$whc)
   tile <- .new_tile_r(whc)
@@ -1047,7 +1054,10 @@
     tile$plant[[1]]$grass <- TRUE
     tile$plant[[1]]$c3 <- FALSE
     tile$plant[[1]]$c4 <- TRUE
-  } else if (any(isTRUE(params_siml$ltre), isTRUE(params_siml$ltne), isTRUE(params_siml$ltrd), isTRUE(params_siml$ltnd))) {
+  } else if (any(
+    isTRUE(params_siml$ltre), isTRUE(params_siml$ltne),
+    isTRUE(params_siml$ltrd), isTRUE(params_siml$ltnd)
+  )) {
     fpc_grid_prescr <- 1.0
     tile$plant[[1]]$tree <- TRUE
     tile$plant[[1]]$c3 <- TRUE
@@ -1072,7 +1082,6 @@
   for (yr in seq_len(steering_input$runyears)) {
     steering <- .get_steering_r(yr, steering_input)
 
-    climate <- lapply(seq_len(nyeartrend), function(year_idx) NULL)
     idx_start <- (steering$climateyear_idx - 1L) * ndayyear + 1L
     idx_end <- idx_start + ndayyear - 1L
     slice <- force_mat[idx_start:idx_end, , drop = FALSE]
@@ -1095,7 +1104,6 @@
 
     if (!steering$spinup) {
       out_start <- (steering$forcingyear_idx - 1L) * ndayyear + 1L
-      out_end <- out_start + ndayyear - 1L
     }
 
     for (doy in seq_len(ndayyear)) {
@@ -1123,8 +1131,10 @@
 
       init_daily <- (yr == 1L && doy == 1L)
 
-      gpp_out <- .gpp_bysite_r(tile, tile_fluxes, pco2, climate_d, grid, init_daily,
-                                in_ppfd, tc_home, params_calib)
+      gpp_out <- .gpp_bysite_r(
+        tile, tile_fluxes, pco2, climate_d, grid, init_daily,
+        in_ppfd, tc_home, params_calib
+      )
       tile <- gpp_out$tile
       tile_fluxes <- gpp_out$tile_fluxes
 
@@ -1149,8 +1159,10 @@
     }
   }
 
-  ddf <- .init_dates_dataframe_r(params_siml$firstyeartrend,
-                                 params_siml$firstyeartrend + nyeartrend - 1L)
+  ddf <- .init_dates_dataframe_r(
+    params_siml$firstyeartrend,
+    params_siml$firstyeartrend + nyeartrend - 1L
+  )
   out <- as.data.frame(output)
   names(out) <- c(
     "fapar", "gpp", "aet", "le", "pet", "vcmax", "jmax",
@@ -1177,13 +1189,13 @@
 #' @return A data frame with daily output.
 #' @export
 run_pmodel_bysite <- function(
-    sitename,
-    params_siml,
-    site_info,
-    forcing,
-    params_modl,
-    makecheck = TRUE,
-    verbose = TRUE
+  sitename,
+  params_siml,
+  site_info,
+  forcing,
+  params_modl,
+  makecheck = TRUE,
+  verbose = TRUE
 ) {
   run_pmodel_cpp_bysite(
     sitename = sitename,
@@ -1206,13 +1218,13 @@ run_pmodel_bysite <- function(
 #' @keywords internal
 #' @export
 run_pmodel_r_bysite <- function(
-    sitename,
-    params_siml,
-    site_info,
-    forcing,
-    params_modl,
-    makecheck = TRUE,
-    verbose = TRUE
+  sitename,
+  params_siml,
+  site_info,
+  forcing,
+  params_modl,
+  makecheck = TRUE,
+  verbose = TRUE
 ) {
   .run_pmodel_r_bysite(
     sitename = sitename,
@@ -1236,14 +1248,15 @@ run_pmodel_r_bysite <- function(
 #' @param parallel Logical. If \code{TRUE}, sites are processed in parallel.
 #' @param ncores Integer. Number of cores used when \code{parallel = TRUE}.
 #'   Defaults to 2.
-#' @return A data frame with columns \code{sitename}, \code{site_info} and a list column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
+#' @return A data frame with columns \code{sitename}, \code{site_info} and a list
+#'   column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
 #' @export
 runread_pmodel <- function(
-    drivers,
-    par,
-    makecheck = TRUE,
-    parallel = FALSE,
-    ncores = 2L
+  drivers,
+  par,
+  makecheck = TRUE,
+  parallel = FALSE,
+  ncores = 2L
 ) {
   runread_pmodel_cpp(
     drivers = drivers,
@@ -1270,14 +1283,14 @@ runread_pmodel <- function(
 #' @keywords internal
 #' @export
 runread_pmodel_r <- function(
-    drivers,
-    par,
-    makecheck = TRUE,
-    parallel = FALSE,
-    ncores = 2L
+  drivers,
+  par,
+  makecheck = TRUE,
+  parallel = FALSE,
+  ncores = 2L
 ) {
   if (!(is.data.frame(drivers) &&
-        all(c("sitename", "params_siml", "site_info", "forcing") %in% names(drivers)))) {
+    all(c("sitename", "params_siml", "site_info", "forcing") %in% names(drivers)))) {
     stop("drivers must be a data frame with columns sitename, params_siml, site_info, forcing")
   }
   n <- nrow(drivers)
@@ -1294,9 +1307,9 @@ runread_pmodel_r <- function(
     )
   }
   data.frame(
-    sitename  = drivers$sitename,
+    sitename = drivers$sitename,
     site_info = I(drivers$site_info),
-    data      = I(out_list),
+    data = I(out_list),
     stringsAsFactors = FALSE,
     row.names = NULL
   )

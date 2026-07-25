@@ -80,22 +80,26 @@ dependencies.
 
 ```{r plot-uncalibrated}
 # Extract model and observations for the first (and only) site.
-mod_df  <- output$data[[1]]
-obs_df  <- p_model_validation$data[[1]]
+mod_df <- output$data[[1]]
+obs_df <- p_model_validation$data[[1]]
 
 # Keep the first year for clarity.
-idx_mod  <- 1:365
-idx_obs  <- 1:365
+idx_mod <- 1:365
+idx_obs <- 1:365
 
-dates    <- mod_df$date[idx_mod]
-gpp_mod  <- mod_df$gpp[idx_mod]
-gpp_obs  <- obs_df$gpp[idx_obs]
+dates <- mod_df$date[idx_mod]
+gpp_mod <- mod_df$gpp[idx_mod]
+gpp_obs <- obs_df$gpp[idx_obs]
 
 plot(
   dates, gpp_obs,
   type = "p", pch = 20, col = "black",
   xlab = "Date",
-  ylab = expression(paste("GPP (g C m"^{-2}, " s"^{-1}, ")")),
+  ylab = expression(paste("GPP (g C m"^{
+    -2
+  }, " s"^{
+    -1
+  }, ")")),
   main = "FR-Pue GPP: observations vs P-model (uncalibrated)"
 )
 lines(dates, gpp_mod, col = "tomato", lwd = 2)
@@ -118,8 +122,8 @@ considerably.
 
 ```{r calibration}
 settings <- list(
-  method  = "GenSA",
-  metric  = cost_rmse_pmodel,
+  method = "GenSA",
+  metric = cost_rmse_pmodel,
   control = list(max.call = 20, verbose = FALSE),
   par = list(
     kphio = list(lower = 0.02, upper = 0.2, init = 0.05)
@@ -148,13 +152,17 @@ output_new <- runread_pmodel(
 )
 
 mod_new_df <- output_new$data[[1]]
-gpp_calib  <- mod_new_df$gpp[idx_mod]
+gpp_calib <- mod_new_df$gpp[idx_mod]
 
 plot(
   dates, gpp_obs,
   type = "p", pch = 20, col = "black",
   xlab = "Date",
-  ylab = expression(paste("GPP (g C m"^{-2}, " s"^{-1}, ")")),
+  ylab = expression(paste("GPP (g C m"^{
+    -2
+  }, " s"^{
+    -1
+  }, ")")),
   main = "FR-Pue GPP: observations vs P-model (calibrated)"
 )
 lines(dates, gpp_mod, col = "grey", lwd = 2)
