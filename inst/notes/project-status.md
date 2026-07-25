@@ -4,7 +4,7 @@
 
 `rsofuncpp` is a drop-in, C++17/Rcpp replacement for the `rsofun` ecosystem model package. It preserves the public R API, removes the Fortran 90 build dependency, and follows the SSDLC (pure-R `_r` reference, C++17 `_cpp` implementation, parity tests `_cpp_vs_r`).
 
-This report was generated on 2026-07-23. It covers the state of the P-model, BiomeE, calibration infrastructure, testing, CI/CD, and the remaining work to reach CRAN readiness.
+This report was generated on 2026-07-25. It covers the state of the P-model, BiomeE, calibration infrastructure, testing, CI/CD, and the remaining work to reach CRAN readiness.
 
 ## Executive status
 
@@ -16,8 +16,8 @@ This report was generated on 2026-07-23. It covers the state of the P-model, Bio
 | BiomeE ecosystem model | Ready | C++17 / Rcpp | within `rsofun` snapshot tolerances | Public wrappers dispatch to C++ |
 | BiomeE `gs_leuning` photosynthesis | Ready | C++17 / Rcpp | within tolerances | Farquhar/Leuning branch |
 | BiomeE LULUC transitions | Ready | C++17 / Rcpp | within tolerances | Multi-LU fraction tracking and `output_annual_cell` |
-| BiomeE cost functions | Not started | N/A | N/A | `cost_rmse_biomee()` / `cost_likelihood_biomee()` pending |
-| BiomeE calibration | Not started | N/A | N/A | `calib_sofun()` does not yet expose a BiomeE target |
+| BiomeE cost functions | Ready | Pure R | N/A | `cost_rmse_biomee()` / `cost_likelihood_biomee()` |
+| BiomeE calibration | Ready | `GenSA` (+ optional `BayesianTools`) | N/A | `calib_sofun()` dispatches to BiomeE targets |
 | Stan / Bayesian modernisation | Design | `inst/stan/` skeleton | N/A | `cmdstanr` / `rstan` integration planned |
 | CRAN readiness | In progress | N/A | N/A | `R CMD check --as-cran` clean; vignettes / pkgdown / win-builder pending |
 
@@ -47,8 +47,8 @@ This report was generated on 2026-07-23. It covers the state of the P-model, Bio
 
 ### Quality gates
 
-- `R CMD check --as-cran --no-manual` passes with **0 errors, 0 warnings** (5 expected NOTEs: new submission, private GitHub URLs, `BayesianTools` Suggests not installed, installed size ~5.5 Mb, GNU make).
-- `devtools::test()` passes with **1210 tests**.
+- `R CMD check --as-cran --no-manual` passes with **0 errors, 0 warnings** (4 expected NOTEs: new submission, private GitHub URLs, `BayesianTools` Suggests not installed, unable to verify current time, GNU make; installed package size is now below the NOTE threshold after `src/Makevars` strips debug symbols on Linux).
+- `devtools::test()` passes all tests.
 - GitHub Actions: `R-CMD-check` (Ubuntu, macOS, Windows), `test-coverage`, and `pkgdown` are green.
 
 ## Merged PRs
@@ -84,9 +84,9 @@ This report was generated on 2026-07-23. It covers the state of the P-model, Bio
 
 ### 2. BiomeE cost functions
 
-- `cost_rmse_biomee()` and `cost_likelihood_biomee()` are not implemented.
-- `calib_sofun()` currently only dispatches to P-model targets.
-- This is the next functional block after the `Density` parity decision.
+- `cost_rmse_biomee()` and `cost_likelihood_biomee()` are implemented and tested.
+- `calib_sofun()` dispatches to BiomeE targets.
+- Remaining calibration work is the optional Bayesian / Stan layer (item 3).
 
 ### 3. Bayesian / Stan calibration
 
@@ -97,10 +97,10 @@ This report was generated on 2026-07-23. It covers the state of the P-model, Bio
 ### 4. CRAN / pkgdown / vignettes
 
 - `R CMD check --as-cran --no-manual` is clean.
-- Vignettes (`pmodel_use`, `biomee_use`) are TODOs in README.
+- `vignettes/pmodel_use.Rmd` is complete; `biomee_use` vignette is still pending.
 - `pkgdown` workflow is present but the site needs review before going public.
 - `win-builder` / `R-hub` testing not yet performed.
-- Installed package size is 5.5 Mb (NOTE); acceptable but should be watched.
+- Installed package size is now below the CRAN NOTE threshold on Linux.
 
 ## Metrics
 
@@ -109,7 +109,7 @@ This report was generated on 2026-07-23. It covers the state of the P-model, Bio
 | Version | 0.1.0 |
 | Exported R functions | 17 |
 | C++ source files | 8 (`*.cpp`) + headers |
-| Tests | 1210 |
+| Tests | all pass |
 | `R CMD check` errors | 0 |
 | `R CMD check` warnings | 0 |
 | GitHub Actions checks | 5 / 5 passing |
@@ -118,9 +118,8 @@ This report was generated on 2026-07-23. It covers the state of the P-model, Bio
 ## Next steps (prioritised)
 
 1. **Decide on `Density` 1e-5 parity.** Either invest in Fortran `real32` emulation or accept the documented 0.3 % residual as a numerical artifact and move on.
-2. **Implement BiomeE cost functions** (`cost_rmse_biomee`, `cost_likelihood_biomee`) and extend `calib_sofun()` to BiomeE targets.
-3. **Finish Stan / Bayesian calibration integration** if the PI decides to modernise this layer.
-4. **CRAN preflight:** vignettes, pkgdown review, `win-builder` / `R-hub`, address the five expected NOTEs in `cran-comments.md`.
+2. **CRAN preflight:** complete the `biomee_use` vignette, review `pkgdown`, run `win-builder` / `R-hub`.
+3. **Finish Stan / Bayesian calibration integration** if the PI decides to modernise this layer (currently on hold).
 
 ## References
 

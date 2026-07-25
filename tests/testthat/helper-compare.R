@@ -17,7 +17,7 @@ rsofun_fortran_so <- function() {
 }
 
 run_pmodel_rsofun <- function(sitename, params_siml, site_info, forcing,
-                                params_modl, makecheck = TRUE, verbose = FALSE) {
+                              params_modl, makecheck = TRUE, verbose = FALSE) {
   so <- rsofun_fortran_so()
   if (is.na(so)) {
     stop("rsofun Fortran library not available")
@@ -26,23 +26,25 @@ run_pmodel_rsofun <- function(sitename, params_siml, site_info, forcing,
     params_siml <- lapply(as.list(params_siml[1L, , drop = FALSE]), function(x) x[[1L]])
   }
   if (is.null(params_siml$secs_per_tstep)) params_siml$secs_per_tstep <- 86400L
-  if (is.null(params_siml$outdt))          params_siml$outdt <- 1L
-  if (is.null(params_siml$firstyeartrend))  params_siml$firstyeartrend <- as.integer(format(min(forcing$date), "%Y"))
-  if (is.null(params_siml$nyeartrend))     params_siml$nyeartrend <- as.integer(nrow(forcing) / 365L)
+  if (is.null(params_siml$outdt)) params_siml$outdt <- 1L
+  if (is.null(params_siml$firstyeartrend)) params_siml$firstyeartrend <- as.integer(format(min(forcing$date), "%Y"))
+  if (is.null(params_siml$nyeartrend)) params_siml$nyeartrend <- as.integer(nrow(forcing) / 365L)
 
   n <- nrow(forcing)
   ndayyear <- 365L
   nyeartrend <- as.integer(n / ndayyear)
   years_idx <- rep(rep(seq_len(nyeartrend), each = ndayyear), length.out = n)
   tc_home <- (mean(tapply(forcing$tmax, years_idx, max, na.rm = TRUE)) +
-                mean(tapply(forcing$tmin, years_idx, min, na.rm = TRUE))) / 2.0
+    mean(tapply(forcing$tmin, years_idx, min, na.rm = TRUE))) / 2.0
 
   fsun <- if ("ccov" %in% names(forcing)) (100 - forcing$ccov) / 100 else 1.0
   if ("fsun" %in% names(forcing)) fsun <- forcing$fsun
   d13c_atm <- if ("d13c_atm" %in% names(forcing)) forcing$d13c_atm else -8.4
 
-  cols <- c("temp", "rain", "vpd", "ppfd", "netrad", "fsun", "snow",
-            "co2", "fapar", "patm", "tmin", "tmax", "d13c_atm")
+  cols <- c(
+    "temp", "rain", "vpd", "ppfd", "netrad", "fsun", "snow",
+    "co2", "fapar", "patm", "tmin", "tmax", "d13c_atm"
+  )
   force_mat <- as.matrix(cbind(
     forcing[, c("temp", "rain", "vpd", "ppfd", "netrad")],
     fsun = fsun,
@@ -99,14 +101,14 @@ run_pmodel_rsofun <- function(sitename, params_siml, site_info, forcing,
 
   date <- forcing$date
   year <- as.integer(format(date, "%Y"))
-  doy  <- as.integer(format(date, "%j"))
+  doy <- as.integer(format(date, "%j"))
   year_dec <- year + (doy - 1L) / ifelse(year %% 4L == 0L, 366L, 365L)
 
   cbind(data.frame(date = date, year_dec = year_dec, stringsAsFactors = FALSE), out)
 }
 
 run_pmodel_rsofuncpp <- function(sitename, params_siml, site_info, forcing,
-                                  params_modl, makecheck = TRUE, verbose = FALSE) {
+                                 params_modl, makecheck = TRUE, verbose = FALSE) {
   rsofuncpp::run_pmodel_bysite(
     sitename = sitename,
     params_siml = params_siml,

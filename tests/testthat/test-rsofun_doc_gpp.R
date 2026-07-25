@@ -11,7 +11,7 @@ test_that("rsofun_doc daily GPP data can be loaded and run with rsofuncpp", {
     rsofun_doc_dir <- normalizePath(file.path("..", "..", "..", "rsofun_doc"), mustWork = FALSE)
   }
   drivers_file <- file.path(rsofun_doc_dir, "data", "01_bigD13C-vj-gpp_calibsofun_drivers.rds")
-  obs_file     <- file.path(rsofun_doc_dir, "data", "01_bigD13C-vj-gpp_calibsofun_obs.rds")
+  obs_file <- file.path(rsofun_doc_dir, "data", "01_bigD13C-vj-gpp_calibsofun_obs.rds")
 
   skip_if_not(
     file.exists(drivers_file) && file.exists(obs_file),
@@ -19,13 +19,13 @@ test_that("rsofun_doc daily GPP data can be loaded and run with rsofuncpp", {
   )
 
   drivers <- readRDS(drivers_file)
-  obs     <- readRDS(obs_file)
+  obs <- readRDS(obs_file)
 
   daily_idx <- which(drivers$run_model == "daily")
   skip_if(length(daily_idx) == 0L, "no daily GPP sites in rsofun_doc data")
 
   drivers_gpp <- drivers[daily_idx, ]
-  obs_gpp     <- obs[daily_idx, ]
+  obs_gpp <- obs[daily_idx, ]
 
   par_fixed <- list(
     kphio              = 0.04998,
@@ -77,10 +77,10 @@ test_that("rsofun_doc daily GPP data can be loaded and run with rsofuncpp", {
     drivers   = drivers_gpp[1L, ],
     targets   = "gpp"
   )
-  mod_df  <- out$data[[1L]][, c("date", "gpp")]
-  obs_df  <- obs_gpp$data[[1L]][, c("date", "gpp")]
-  merged  <- merge(mod_df, obs_df, by = "date", suffixes = c("_mod", "_obs"))
-  manual  <- sqrt(mean((merged$gpp_mod - merged$gpp_obs)^2, na.rm = TRUE))
+  mod_df <- out$data[[1L]][, c("date", "gpp")]
+  obs_df <- obs_gpp$data[[1L]][, c("date", "gpp")]
+  merged <- merge(mod_df, obs_df, by = "date", suffixes = c("_mod", "_obs"))
+  manual <- sqrt(mean((merged$gpp_mod - merged$gpp_obs)^2, na.rm = TRUE))
   expect_equal(rmse_1, manual, tolerance = 0.01)
 })
 
@@ -90,7 +90,7 @@ test_that("calib_sofun improves kphio on a subset of rsofun_doc GPP sites", {
     rsofun_doc_dir <- normalizePath(file.path("..", "..", "..", "rsofun_doc"), mustWork = FALSE)
   }
   drivers_file <- file.path(rsofun_doc_dir, "data", "01_bigD13C-vj-gpp_calibsofun_drivers.rds")
-  obs_file     <- file.path(rsofun_doc_dir, "data", "01_bigD13C-vj-gpp_calibsofun_obs.rds")
+  obs_file <- file.path(rsofun_doc_dir, "data", "01_bigD13C-vj-gpp_calibsofun_obs.rds")
 
   skip_if_not(
     file.exists(drivers_file) && file.exists(obs_file),
@@ -98,7 +98,7 @@ test_that("calib_sofun improves kphio on a subset of rsofun_doc GPP sites", {
   )
 
   drivers <- readRDS(drivers_file)
-  obs     <- readRDS(obs_file)
+  obs <- readRDS(obs_file)
 
   daily_idx <- which(drivers$run_model == "daily")
   skip_if(length(daily_idx) < 5L, "fewer than 5 daily GPP sites in rsofun_doc data")

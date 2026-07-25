@@ -56,7 +56,7 @@ settings <- list(
 
 out <- calib_sofun(
   drivers = drivers,
-  obs     = biomee_validation,
+  obs = biomee_validation,
   settings = settings
 )
 out$par

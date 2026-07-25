@@ -26,7 +26,8 @@
 # needed, so the library file is located on disk and dyn.load()ed directly.
 .biomee_rsofun_so <- function() {
   pkg_dir <- tryCatch(find.package("rsofun", quiet = TRUE),
-                      error = function(e) character(0))
+    error = function(e) character(0)
+  )
   if (length(pkg_dir) == 0L || pkg_dir == "") {
     return(NA_character_)
   }
@@ -120,8 +121,10 @@
       stop("run_biomee: time step must be daily for P-model photosynthesis setup.")
     }
   } else {
-    stop(paste("run_biomee: params_siml$method_photosynth not recognised:",
-               p$method_photosynth))
+    stop(paste(
+      "run_biomee: params_siml$method_photosynth not recognised:",
+      p$method_photosynth
+    ))
   }
 
   p$code_method_mortality <- switch(as.character(p$method_mortality),
@@ -132,8 +135,10 @@
     "bal"            = 5
   )
   if (is.null(p$code_method_mortality)) {
-    stop(paste("run_biomee: params_siml$method_mortality not recognised:",
-               p$method_mortality))
+    stop(paste(
+      "run_biomee: params_siml$method_mortality not recognised:",
+      p$method_mortality
+    ))
   }
 
   if ("do_daily_diagnostics" %nin% names(p)) {
@@ -155,8 +160,10 @@
 
 .biomee_build_init_lu <- function(init_lu) {
   if (is.null(init_lu)) {
-    init_lu <- data.frame(name = "primary", fraction = 1.0,
-                          stringsAsFactors = FALSE)
+    init_lu <- data.frame(
+      name = "primary", fraction = 1.0,
+      stringsAsFactors = FALSE
+    )
   }
   init_lu
 }
@@ -165,8 +172,8 @@
   n <- nrow(init_lu)
   preset <- if ("preset" %in% names(init_lu)) as.character(init_lu$preset) else rep("unmanaged", n)
 
-  extra_N_input <- if ("extra_N_input" %in% names(init_lu)) {
-    as.numeric(init_lu$extra_N_input)
+  extra_n_input <- if ("extra_n_input" %in% names(init_lu)) {
+    as.numeric(init_lu$extra_n_input)
   } else {
     ifelse(preset == "cropland", 0.01, 0.0)
   }
@@ -185,7 +192,7 @@
   cbind(
     fraction                 = as.numeric(init_lu$fraction),
     vegetated                = vegetated,
-    extra_N_input            = extra_N_input,
+    extra_n_input            = extra_n_input,
     extra_turnover_rate      = extra_turnover_rate,
     oxidized_litter_fraction = oxidized_litter_fraction
   )
@@ -195,8 +202,10 @@
   if (is.null(luc_forcing)) {
     luc_forcing <- array(rep(0, n_lu^2), c(n_lu, n_lu, 1L))
   } else if (dim(luc_forcing)[1] != n_lu || dim(luc_forcing)[2] != n_lu) {
-    stop(paste("run_biomee: the first two dimensions of 'luc_forcing' must",
-               "equal the dimension of 'init_lu'."))
+    stop(paste(
+      "run_biomee: the first two dimensions of 'luc_forcing' must",
+      "equal the dimension of 'init_lu'."
+    ))
   }
   luc_forcing
 }
@@ -304,7 +313,7 @@
   "c_turnover_time", "lu_fraction"
 )
 
-.biomee_annual_aggregated_extra <- c(
+.biomee_annual_agg_extra <- c(
   "prod_pool_1_C", "prod_pool_1_N", "prod_pool_2_C", "prod_pool_2_N",
   "Rprod_0_C", "Rprod_0_N", "Rprod_1_C", "Rprod_1_N", "Rprod_2_C", "Rprod_2_N"
 )
@@ -323,11 +332,11 @@
   df
 }
 
-.biomee_annual_tile_output <- function(raw_data, aggregated_LU = FALSE) {
+.biomee_annual_tile_output <- function(raw_data, aggregated_lu = FALSE) {
   df <- as.data.frame(raw_data)
   col_names <- .biomee_annual_tile_cols
-  if (aggregated_LU) {
-    col_names <- c(col_names, .biomee_annual_aggregated_extra)
+  if (aggregated_lu) {
+    col_names <- c(col_names, .biomee_annual_agg_extra)
   }
   colnames(df) <- col_names
   df
@@ -372,7 +381,7 @@
     return(list(data = .biomee_build_lu_out(biomeeout, 1L, do_daily_diagnostics)))
   }
   out <- list(aggregated = list(
-    output_annual_cell = .biomee_annual_tile_output(biomeeout[[4]], aggregated_LU = TRUE)
+    output_annual_cell = .biomee_annual_tile_output(biomeeout[[4]], aggregated_lu = TRUE)
   ))
   for (lu in seq_len(n_lu)) {
     out <- append(out, list(.biomee_build_lu_out(biomeeout, lu, do_daily_diagnostics)))
@@ -393,22 +402,22 @@
 #' @return A named list of land-unit outputs (see \code{\link{run_biomee_bysite}}).
 #' @keywords internal
 .run_biomee_r_bysite <- function(
-    sitename,
-    params_siml,
-    site_info,
-    forcing,
-    params_tile,
-    params_species,
-    init_cohort,
-    init_soil,
-    init_lu = NULL,
-    luc_forcing = NULL,
-    makecheck = TRUE) {
-
+  sitename,
+  params_siml,
+  site_info,
+  forcing,
+  params_tile,
+  params_species,
+  init_cohort,
+  init_soil,
+  init_lu = NULL,
+  luc_forcing = NULL,
+  makecheck = TRUE
+) {
   ndayyear <- .ndayyear_biomee
 
   params_siml <- .as_param_list(params_siml)
-  site_info   <- as.data.frame(site_info)
+  site_info <- as.data.frame(site_info)
 
   if ("tc_home" %in% names(site_info)) {
     stop("Unexpectedly received site_info$tc_home; it is calculated internally.")
@@ -424,10 +433,10 @@
 
   params_siml <- .biomee_build_params_siml(params_siml, forcing_years, makecheck)
 
-  init_lu     <- .biomee_build_init_lu(init_lu)
+  init_lu <- .biomee_build_init_lu(init_lu)
   luc_forcing <- .biomee_build_luc_forcing(luc_forcing, nrow(init_lu))
 
-  n_daily  <- if (params_siml$do_daily_diagnostics) params_siml$nyeartrend * ndayyear else 0
+  n_daily <- if (params_siml$do_daily_diagnostics) params_siml$nyeartrend * ndayyear else 0
   n_annual <- if (params_siml$spinup) {
     params_siml$spinupyears + params_siml$nyeartrend
   } else {
@@ -485,17 +494,18 @@
 #' @keywords internal
 #' @export
 run_biomee_r_bysite <- function(
-    sitename,
-    params_siml,
-    site_info,
-    forcing,
-    params_tile,
-    params_species,
-    init_cohort,
-    init_soil,
-    init_lu = NULL,
-    luc_forcing = NULL,
-    makecheck = TRUE) {
+  sitename,
+  params_siml,
+  site_info,
+  forcing,
+  params_tile,
+  params_species,
+  init_cohort,
+  init_soil,
+  init_lu = NULL,
+  luc_forcing = NULL,
+  makecheck = TRUE
+) {
   .run_biomee_r_bysite(
     sitename = sitename,
     params_siml = params_siml,
@@ -542,17 +552,18 @@ run_biomee_r_bysite <- function(
 #' }
 #' }
 run_biomee_bysite <- function(
-    sitename,
-    params_siml,
-    site_info,
-    forcing,
-    params_tile,
-    params_species,
-    init_cohort,
-    init_soil,
-    init_lu = NULL,
-    luc_forcing = NULL,
-    makecheck = TRUE) {
+  sitename,
+  params_siml,
+  site_info,
+  forcing,
+  params_tile,
+  params_species,
+  init_cohort,
+  init_soil,
+  init_lu = NULL,
+  luc_forcing = NULL,
+  makecheck = TRUE
+) {
   driver_fun <- if (isTRUE(biomee_cpp_ready())) {
     run_biomee_cpp_bysite
   } else {
@@ -579,13 +590,17 @@ run_biomee_bysite <- function(
   if (!is.data.frame(drivers)) {
     stop("drivers must be a data frame")
   }
-  required <- c("sitename", "params_siml", "site_info", "forcing",
-                "params_tile", "params_species", "init_cohort", "init_soil")
+  required <- c(
+    "sitename", "params_siml", "site_info", "forcing",
+    "params_tile", "params_species", "init_cohort", "init_soil"
+  )
   if (!all(required %in% names(drivers))) {
-    stop("drivers is missing required columns: ",
-         paste(setdiff(required, names(drivers)), collapse = ", "))
+    stop(
+      "drivers is missing required columns: ",
+      paste(setdiff(required, names(drivers)), collapse = ", ")
+    )
   }
-  has_lu  <- "init_lu" %in% names(drivers)
+  has_lu <- "init_lu" %in% names(drivers)
   has_luc <- "luc_forcing" %in% names(drivers)
 
   n <- nrow(drivers)

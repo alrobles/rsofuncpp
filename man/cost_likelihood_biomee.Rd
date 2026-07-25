@@ -4,7 +4,7 @@
 \alias{cost_likelihood_biomee}
 \title{Log-likelihood cost function for BiomeE}
 \usage{
-cost_likelihood_biomee(par, obs, drivers, targets)
+cost_likelihood_biomee(par, obs, drivers, targets, verbose = FALSE)
 }
 \arguments{
 \item{par}{A numeric vector containing parameter values for
@@ -20,6 +20,9 @@ for each target named in \code{targets}.}
 
 \item{targets}{A character vector indicating the target variables to fit. Must
 be a subset of \code{c("GPP", "LAI", "Density", "Biomass")}.}
+
+\item{verbose}{Logical. If \code{TRUE}, prints the parameter vector and
+log-likelihood at each call. Defaults to \code{FALSE}.}
 }
 \value{
 The sum of log-likelihoods of the simulated targets given the
@@ -29,9 +32,9 @@ The sum of log-likelihoods of the simulated targets given the
 \description{
 Cost function for BiomeE parameter calibration. It modifies the model
 parameters in a local copy of \code{drivers}, runs
-\code{\link{runread_biomee}}, aggregates the last 50 years of
-\code{output_annual_tile}, and returns the sum of Gaussian log-likelihoods
-for the requested targets.
+\code{\link{runread_biomee}}, aggregates the last 500 years of
+\code{output_annual_tile} (minus the spin-up years), and returns the sum of
+Gaussian log-likelihoods for the requested targets.
 }
 \examples{
 \donttest{

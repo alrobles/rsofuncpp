@@ -14,9 +14,9 @@
 #' @noRd
 calc_patm_r <- function(elv, patm0 = 101325.0) {
   kTo <- 298.15
-  kL  <- 0.0065
-  kG  <- 9.80665
-  kR  <- 8.3145
+  kL <- 0.0065
+  kG <- 9.80665
+  kR <- 8.3145
   kMa <- 0.028963
   patm0 * (1.0 - kL * elv / kTo)^(kG * kMa / (kR * kL))
 }
@@ -31,7 +31,7 @@ ftemp_arrh_r <- function(tk, dha, tkref = 298.15) {
 calc_kmm_r <- function(tc, patm) {
   dhac <- 79430.0
   dhao <- 36380.0
-  kco  <- 2.09476e5
+  kco <- 2.09476e5
   kc25 <- 39.97
   ko25 <- 27480.0
 
@@ -44,7 +44,7 @@ calc_kmm_r <- function(tc, patm) {
 
 #' @noRd
 calc_gammastar_r <- function(tc, patm) {
-  dha    <- 37830.0
+  dha <- 37830.0
   gs25_0 <- 4.332
   gs25_0 * patm / calc_patm_r(0.0) * ftemp_arrh_r(tc + 273.15, dha)
 }
@@ -68,35 +68,35 @@ calc_ftemp_inst_rd_r <- function(tc) {
 
 #' @noRd
 calc_ftemp_inst_vcmax_r <- function(tcleaf, tcgrowth = tcleaf, tcref = 25.0) {
-  Ha    <- 71513.0
-  Hd    <- 200000.0
-  Rgas  <- 8.3145
+  Ha <- 71513.0
+  Hd <- 200000.0
+  Rgas <- 8.3145
   a_ent <- 668.39
   b_ent <- 1.07
 
-  tkref  <- tcref + 273.15
+  tkref <- tcref + 273.15
   tkleaf <- tcleaf + 273.15
-  dent   <- a_ent - b_ent * tcgrowth
-  fva    <- ftemp_arrh_r(tkleaf, Ha, tkref)
-  fvb    <- (1.0 + exp((tkref * dent - Hd) / (Rgas * tkref))) /
-            (1.0 + exp((tkleaf * dent - Hd) / (Rgas * tkleaf)))
+  dent <- a_ent - b_ent * tcgrowth
+  fva <- ftemp_arrh_r(tkleaf, Ha, tkref)
+  fvb <- (1.0 + exp((tkref * dent - Hd) / (Rgas * tkref))) /
+    (1.0 + exp((tkleaf * dent - Hd) / (Rgas * tkleaf)))
   fva * fvb
 }
 
 #' @noRd
 calc_ftemp_inst_jmax_r <- function(tcleaf, tcgrowth = tcleaf, tcref = 25.0) {
-  Ha    <- 49884.0
-  Hd    <- 200000.0
-  Rgas  <- 8.3145
+  Ha <- 49884.0
+  Hd <- 200000.0
+  Rgas <- 8.3145
   a_ent <- 659.70
   b_ent <- 0.75
 
-  tkref  <- tcref + 273.15
+  tkref <- tcref + 273.15
   tkleaf <- tcleaf + 273.15
-  dent   <- a_ent - b_ent * tcgrowth
-  fva    <- ftemp_arrh_r(tkleaf, Ha, tkref)
-  fvb    <- (1.0 + exp((tkref * dent - Hd) / (Rgas * tkref))) /
-            (1.0 + exp((tkleaf * dent - Hd) / (Rgas * tkleaf)))
+  dent <- a_ent - b_ent * tcgrowth
+  fva <- ftemp_arrh_r(tkleaf, Ha, tkref)
+  fvb <- (1.0 + exp((tkref * dent - Hd) / (Rgas * tkref))) /
+    (1.0 + exp((tkleaf * dent - Hd) / (Rgas * tkleaf)))
   fva * fvb
 }
 
@@ -131,22 +131,22 @@ calc_density_h2o_r <- function(tc, p) {
     2.295063e-20 * tc^9
 
   pbar <- 1e-5 * p
-  v    <- vinf + my_lambda / (po + pbar)
+  v <- vinf + my_lambda / (po + pbar)
   1e3 / v
 }
 
 #' @noRd
 calc_viscosity_h2o_r <- function(tc, p) {
-  tk_ast  <- 647.096
+  tk_ast <- 647.096
   rho_ast <- 322.0
-  mu_ast  <- 1e-6
+  mu_ast <- 1e-6
 
   rho <- calc_density_h2o_r(tc, p)
-  tbar  <- (tc + 273.15) / tk_ast
+  tbar <- (tc + 273.15) / tk_ast
   tbarx <- tbar^0.5
   tbar2 <- tbar^2
   tbar3 <- tbar^3
-  rbar  <- rho / rho_ast
+  rbar <- rho / rho_ast
 
   mu0 <- 1.67752 + 2.20462 / tbar + 0.6366564 / tbar2 - 0.241605 / tbar3
   mu0 <- 1e2 * tbarx / mu0
@@ -178,7 +178,7 @@ calc_viscosity_h2o_r <- function(tc, p) {
 #' @noRd
 calc_optimal_chi_r <- function(kmm, gammastar, ns_star, ca, vpd, beta, c4 = FALSE) {
   vpd <- max(vpd, 0.0)
-  xi  <- sqrt(beta * (kmm + gammastar) / (1.6 * ns_star))
+  xi <- sqrt(beta * (kmm + gammastar) / (1.6 * ns_star))
   chi <- gammastar / ca + (1.0 - gammastar / ca) * xi / (xi + sqrt(vpd))
 
   if (c4) {
@@ -186,20 +186,20 @@ calc_optimal_chi_r <- function(kmm, gammastar, ns_star, ca, vpd, beta, c4 = FALS
   } else {
     gamma <- gammastar / ca
     kappa <- kmm / ca
-    mj    <- (chi - gamma) / (chi + 2.0 * gamma)
-    mc    <- (chi - gamma) / (chi + kappa)
-    mjoc  <- (chi + kappa) / (chi + 2.0 * gamma)
+    mj <- (chi - gamma) / (chi + 2.0 * gamma)
+    mc <- (chi - gamma) / (chi + kappa)
+    mjoc <- (chi + kappa) / (chi + 2.0 * gamma)
     list(xi = xi, chi = chi, mc = mc, mj = mj, mjoc = mjoc)
   }
 }
 
 #' @noRd
 lue_vcmax_wang17_r <- function(optchi, kphio, soilmstress = 1.0) {
-  kc   <- 0.41
-  tmp  <- optchi$mj^2 - kc^(2.0 / 3.0) * (optchi$mj^(4.0 / 3.0))
+  kc <- 0.41
+  tmp <- optchi$mj^2 - kc^(2.0 / 3.0) * (optchi$mj^(4.0 / 3.0))
   mprime <- if (tmp > 0) sqrt(tmp) else NA_real_
 
-  lue            <- kphio * mprime * .c_molmass * soilmstress
+  lue <- kphio * mprime * .c_molmass * soilmstress
   vcmax_unitiabs <- soilmstress * kphio * mprime / optchi$mc
 
   list(mprime = mprime, lue = lue, vcmax_unitiabs = vcmax_unitiabs)
@@ -207,17 +207,17 @@ lue_vcmax_wang17_r <- function(optchi, kphio, soilmstress = 1.0) {
 
 #' @noRd
 calc_pmodel_r <- function(
-    tc,
-    vpd,
-    co2,
-    ppfd,
-    patm = NA_real_,
-    elv = NA_real_,
-    kphio = 0.081785,
-    beta = 146.0,
-    soilmstress = 1.0,
-    c4 = FALSE,
-    method_jmaxlim = "wang17"
+  tc,
+  vpd,
+  co2,
+  ppfd,
+  patm = NA_real_,
+  elv = NA_real_,
+  kphio = 0.081785,
+  beta = 146.0,
+  soilmstress = 1.0,
+  c4 = FALSE,
+  method_jmaxlim = "wang17"
 ) {
   if (is.na(patm) && is.na(elv)) {
     stop("Provide either 'patm' or 'elv'.")
@@ -230,38 +230,38 @@ calc_pmodel_r <- function(
   kphio <- kphio * calc_ftemp_kphio_r(tc, c4)
 
   # Photosynthetic parameters
-  ca        <- co2_to_ca_r(co2, patm)
+  ca <- co2_to_ca_r(co2, patm)
   gammastar <- calc_gammastar_r(tc, patm)
-  kmm       <- calc_kmm_r(tc, patm)
+  kmm <- calc_kmm_r(tc, patm)
 
-  ns      <- calc_viscosity_h2o_r(tc, patm)
-  ns25    <- calc_viscosity_h2o_r(25.0, .kPo)
+  ns <- calc_viscosity_h2o_r(tc, patm)
+  ns25 <- calc_viscosity_h2o_r(25.0, .kPo)
   ns_star <- ns / ns25
 
   # Optimal chi
   optchi <- calc_optimal_chi_r(kmm, gammastar, ns_star, ca, vpd, beta, c4)
-  ci     <- optchi$chi * ca
+  ci <- optchi$chi * ca
 
   # Corollary
   iwue <- (ca - ci) / 1.6
 
-  # LUE / Vcmax
+  # LUE and Vcmax
   if (c4) {
     mprime <- 0.669
-    lue            <- kphio * mprime * .c_molmass * soilmstress
+    lue <- kphio * mprime * .c_molmass * soilmstress
     vcmax_unitiabs <- soilmstress * kphio * mprime / optchi$mc
   } else if (method_jmaxlim == "wang17") {
     out_lue <- lue_vcmax_wang17_r(optchi, kphio, soilmstress)
-    mprime  <- out_lue$mprime
-    lue     <- out_lue$lue
+    mprime <- out_lue$mprime
+    lue <- out_lue$lue
     vcmax_unitiabs <- out_lue$vcmax_unitiabs
   } else {
     stop("Only method_jmaxlim='wang17' and c4=TRUE are currently supported.")
   }
 
   # Scale with absorbed light
-  iabs <- ppfd  # assume fapar = 1 for unit absorption
-  gpp  <- iabs * lue
+  iabs <- ppfd # assume fapar = 1 for unit absorption
+  gpp <- iabs * lue
   vcmax <- iabs * vcmax_unitiabs
 
   # Vcmax25 and Jmax
@@ -271,10 +271,10 @@ calc_pmodel_r <- function(
   ftemp_jmax25 <- calc_ftemp_inst_jmax_r(tc, tc, 25.0)
   fact_jmaxlim <- vcmax * (ci + 2.0 * gammastar) / (kphio * iabs * (ci + kmm))
   if (iabs <= 0 || fact_jmaxlim <= 0 || fact_jmaxlim >= 1) {
-    jmax   <- 0.0
+    jmax <- 0.0
     jmax25 <- 0.0
   } else {
-    jmax   <- 4.0 * kphio * iabs / sqrt((1.0 / fact_jmaxlim)^2 - 1.0)
+    jmax <- 4.0 * kphio * iabs / sqrt((1.0 / fact_jmaxlim)^2 - 1.0)
     jmax25 <- jmax / ftemp_jmax25
   }
 
@@ -285,7 +285,7 @@ calc_pmodel_r <- function(
 
   # Stomatal conductance
   assim <- gpp / .c_molmass
-  gs    <- if (assim > 0 && (ca - ci) > 0) assim / (ca - ci) else 0.0
+  gs <- if (assim > 0 && (ca - ci) > 0) assim / (ca - ci) else 0.0
 
   list(
     ca        = ca,

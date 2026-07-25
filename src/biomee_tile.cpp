@@ -2,11 +2,9 @@
 //
 // This translation unit implements the VegetationTile data model and the
 // biosphere_annual() control flow from rsofun's md_vegetation_tile_biomee and
-// md_biosphere_biomee. The per-timestep physiological processes
-// (vegn_CNW_budget, vegn_phenology, vegn_growth_EW, mortality, reproduction,
-// soil biogeochemistry) are still stubs; they are marked TODO and do not
-// modify state. The data structures and cohort bookkeeping are complete and
-// exercised by the steering loop.
+// md_biosphere_biomee. The per-timestep physiological processes are delegated to
+// the vegetation/soil process implementations in src/biomee_annual.cpp and
+// src/biomee_gpp_soil.cpp.
 
 #include "biomee.h"
 

@@ -7,8 +7,8 @@
 //   * md_soil_biomee::SoilWaterDynamicsLayer() -> SoilWaterDynamicsLayer()
 //
 // The P-model photosynthesis branch reuses the P-model math in src/pmodel.h.
-// The gs_leuning branch is a stub (TODO) because the current driver focus is
-// on the P-model BiomeE experiments.
+// The gs_leuning branch implements the Farquhar/Leuning daily
+// photosynthesis from rsofun's md_gpp_biomee::gpp().
 
 #include "biomee.h"
 #include "pmodel.h"

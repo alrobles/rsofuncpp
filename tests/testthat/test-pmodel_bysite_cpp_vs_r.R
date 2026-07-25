@@ -23,7 +23,7 @@ test_that("run_pmodel_cpp_bysite matches run_pmodel_r_bysite on bundled drivers"
     verbose     = FALSE
   )
 
-  out_r   <- do.call(run_pmodel_r_bysite, args)
+  out_r <- do.call(run_pmodel_r_bysite, args)
   out_cpp <- do.call(run_pmodel_cpp_bysite, args)
 
   expect_equal(out_cpp$date, out_r$date)

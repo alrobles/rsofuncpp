@@ -1,6 +1,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^README\.Rmd$
+^\.lintr$
 ^cran-comments\.md$
 ^MIGRATION_CHECKLIST\.md$
 ^\.github$

@@ -8,7 +8,7 @@
 |-------|--------|---------|--------|
 | P-model | Ready | C++17 / Rcpp | ~1e-13 vs `rsofun` Fortran output |
 | BiomeE  | Ready | C++17 / Rcpp | within `rsofun` snapshot tolerances; `Density` residual documented in `inst/parity-notes/biomee-density-parity.md` |
-| Calibration | Partial | R wrappers (`GenSA`, optional `BayesianTools`) | P-model ready; BiomeE cost functions and Stan integration pending |
+| Calibration | Ready | R wrappers (`GenSA`, optional `BayesianTools`) | P-model and BiomeE; Stan integration pending |
 
 See `inst/notes/project-status.md` for the full progress report.
 
@@ -42,7 +42,7 @@ out <- runread_pmodel(drivers = p_model_drivers, par = list(
 head(out$data[[1]])
 ```
 
-See `vignette("pmodel_use")` (TODO) and `?run_pmodel_bysite` for details.
+See `vignette("pmodel_use")` and `?run_pmodel_bysite` for details.
 
 ## Development
 

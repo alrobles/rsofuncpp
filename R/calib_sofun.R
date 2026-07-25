@@ -44,17 +44,17 @@
 #'
 #' out <- calib_sofun(
 #'   drivers = drivers,
-#'   obs     = biomee_validation,
+#'   obs = biomee_validation,
 #'   settings = settings
 #' )
 #' out$par
 #' }
 calib_sofun <- function(
-    drivers,
-    obs,
-    settings,
-    optim_out = TRUE,
-    ...
+  drivers,
+  obs,
+  settings,
+  optim_out = TRUE,
+  ...
 ) {
   checkmate::assert_data_frame(drivers, min.rows = 1L)
   checkmate::assert_data_frame(obs, min.rows = 1L)
@@ -81,7 +81,7 @@ calib_sofun <- function(
     par_names <- names(settings$par)
     lower <- vapply(settings$par, function(x) as.numeric(x$lower), numeric(1L))
     upper <- vapply(settings$par, function(x) as.numeric(x$upper), numeric(1L))
-    pars  <- vapply(settings$par, function(x) as.numeric(x$init),  numeric(1L))
+    pars <- vapply(settings$par, function(x) as.numeric(x$init), numeric(1L))
     names(lower) <- names(upper) <- names(pars) <- par_names
 
     out <- GenSA::GenSA(
@@ -102,7 +102,6 @@ calib_sofun <- function(
     } else {
       list(par = par)
     }
-
   } else if (method == "bayesiantools") {
     if (!requireNamespace("BayesianTools", quietly = TRUE)) {
       stop("Package 'BayesianTools' is required for method = 'BayesianTools'")
@@ -114,7 +113,7 @@ calib_sofun <- function(
     pars <- as.data.frame(do.call("rbind", settings$par))
     lower <- unlist(pars$lower)
     upper <- unlist(pars$upper)
-    best  <- unlist(pars$init)
+    best <- unlist(pars$init)
 
     priors <- bt$createUniformPrior(
       lower = lower,
@@ -133,13 +132,10 @@ calib_sofun <- function(
 
     setup <- bt$createBayesianSetup(
       likelihood = function(random_par) {
-        do.call(
-          "cost",
-          list(
-            par     = stats::setNames(random_par, par_names),
-            obs     = obs,
-            drivers = drivers
-          )
+        cost(
+          par     = stats::setNames(random_par, par_names),
+          obs     = obs,
+          drivers = drivers
         )
       },
       prior = priors,
@@ -161,7 +157,6 @@ calib_sofun <- function(
     } else {
       list(par = bt_par)
     }
-
   } else {
     stop("Unknown calibration method: ", settings$method)
   }

@@ -47,7 +47,7 @@ Checklist of remaining work to consider the `rsofun` → `rsofuncpp` migration c
 
 ### 4. CRAN preflight
 
-- [ ] Write `pmodel_use` vignette.
+- [x] Write `pmodel_use` vignette.
 - [ ] Write `biomee_use` vignette.
 - [ ] Review and publish `pkgdown` site.
 - [ ] Test on `win-builder` and `R-hub`.
@@ -56,11 +56,11 @@ Checklist of remaining work to consider the `rsofun` → `rsofuncpp` migration c
 
 ### 5. Documentation & release
 
-- [ ] Update `README.md` status table with final BiomeE parity and calibration status.
-- [ ] Finalise `NEWS.md` and version bump to `0.1.0` CRAN release (or `0.2.0` if BiomeE calibration lands).
+- [x] Update `README.md` status table with final BiomeE parity and calibration status.
+- [x] Finalise `NEWS.md` and keep version at `0.1.0` until CRAN release (bump to `0.2.0` if BiomeE calibration is added before release).
 - [ ] Archive a release on Zenodo with a persistent DOI.
 
 ## Notes
 
-- Priority order follows `2 > 4 > 1 > 3 > 5`, unless the PI decides to tackle `Density` real32 emulation first.
+- Priority order is now `4 (Density real32) > 5 (CRAN release) > 3 (Stan)`. `1`, `2` and `3` of the previous list are complete; `3` corresponds to old `5` (Stan).
 - The Fortran `real32` `Density` residual is documented as a numerical artifact of the less-precise Fortran reference in `inst/parity-notes/biomee-density-parity.md`.

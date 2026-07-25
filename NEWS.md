@@ -95,8 +95,8 @@
   (`vegn_growth_EW`), tissue turnover, natural mortality/reproduction,
   starvation and old-grass cleanup. Adds `VegetationTile::lu_props()` and
   `OrgPool` three-argument constructor needed by the process code.
-  The GPP/soil-water fast-step routines remain stubs while a sibling branch
-  ports their Fortran numerical core.
+  (The GPP/soil-water fast-step routines were completed in later PRs #11 and
+  #15.)
 * Align `runread_pmodel()` and `runread_pmodel_cpp()` output with
   `rsofun::runread_pmodel_f()`: a data frame with `sitename`, `site_info` and
   a list column `data` (instead of a named list). Update `cost_rmse_pmodel()`
