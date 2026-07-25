@@ -2,3 +2,7 @@
 *.Rcheck/
 check.log
 .Rproj.user
+docs/
+vignettes/*_cache/
+vignettes/*_files/
+vignettes/*.html
