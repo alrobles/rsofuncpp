@@ -1233,20 +1233,24 @@ run_pmodel_r_bysite <- function(
 #'   \code{site_info}, and \code{forcing}.
 #' @param par Model parameters list.
 #' @param makecheck Logical.
-#' @param parallel Logical (not yet supported).
+#' @param parallel Logical. If \code{TRUE}, sites are processed in parallel.
+#' @param ncores Integer. Number of cores used when \code{parallel = TRUE}.
+#'   Defaults to 2.
 #' @return A data frame with columns \code{sitename}, \code{site_info} and a list column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
 #' @export
 runread_pmodel <- function(
     drivers,
     par,
     makecheck = TRUE,
-    parallel = FALSE
+    parallel = FALSE,
+    ncores = 2L
 ) {
   runread_pmodel_cpp(
     drivers = drivers,
     par = par,
     makecheck = makecheck,
-    parallel = parallel
+    parallel = parallel,
+    ncores = ncores
   )
 }
 
@@ -1260,16 +1264,18 @@ runread_pmodel <- function(
 #'   \code{site_info}, and \code{forcing}.
 #' @param par Model parameters list.
 #' @param makecheck Logical.
-#' @param parallel Logical (not yet supported).
+#' @param parallel Logical (kept for API compatibility; pure-R reference is
+#'   always sequential).
+#' @param ncores Integer (ignored for the reference implementation).
 #' @keywords internal
 #' @export
 runread_pmodel_r <- function(
     drivers,
     par,
     makecheck = TRUE,
-    parallel = FALSE
+    parallel = FALSE,
+    ncores = 2L
 ) {
-  if (parallel) stop("parallel runread not yet supported")
   if (!(is.data.frame(drivers) &&
         all(c("sitename", "params_siml", "site_info", "forcing") %in% names(drivers)))) {
     stop("drivers must be a data frame with columns sitename, params_siml, site_info, forcing")

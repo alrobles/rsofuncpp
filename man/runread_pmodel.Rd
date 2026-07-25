@@ -5,9 +5,9 @@
 \alias{runread_pmodel_r}
 \title{Read drivers and run the P-model}
 \usage{
-runread_pmodel(drivers, par, makecheck = TRUE, parallel = FALSE)
+runread_pmodel(drivers, par, makecheck = TRUE, parallel = FALSE, ncores = 2L)
 
-runread_pmodel_r(drivers, par, makecheck = TRUE, parallel = FALSE)
+runread_pmodel_r(drivers, par, makecheck = TRUE, parallel = FALSE, ncores = 2L)
 }
 \arguments{
 \item{drivers}{A data frame with columns \code{sitename}, \code{params_siml},
@@ -17,7 +17,10 @@ runread_pmodel_r(drivers, par, makecheck = TRUE, parallel = FALSE)
 
 \item{makecheck}{Logical.}
 
-\item{parallel}{Logical (not yet supported).}
+\item{parallel}{Logical (kept for API compatibility; pure-R reference is
+always sequential).}
+
+\item{ncores}{Integer (ignored for the reference implementation).}
 }
 \value{
 A data frame with columns \code{sitename}, \code{site_info} and a list column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
