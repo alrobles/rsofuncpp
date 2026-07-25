@@ -1,13 +1,15 @@
 #' Calibrate SOFUN model parameters
 #'
-#' Dispatcher for P-model (and, in the future, BiomeE) parameter calibration.
-#' Mirrors \code{rsofun::calib_sofun()} but keeps heavy optimizers as optional
+#' Dispatcher for P-model and BiomeE parameter calibration. Mirrors
+#' \code{rsofun::calib_sofun()} but keeps heavy optimizers as optional
 #' dependencies.
 #'
-#' @param drivers A nested data frame of driver data. See
-#'   \code{\link{p_model_drivers}}.
-#' @param obs A nested data frame of observations. See
-#'   \code{\link{p_model_validation}}.
+#' @param drivers A nested data frame of driver data. For the P-model see
+#'   \code{\link{p_model_drivers}}; for BiomeE see
+#'   \code{\link{biomee_p_model_drivers}}.
+#' @param obs A nested data frame of observations. For the P-model see
+#'   \code{\link{p_model_validation}}; for BiomeE see
+#'   \code{\link{biomee_validation}}.
 #' @param settings List with elements \code{method} ("GenSA" or
 #'   "BayesianTools"), \code{par} (named list of parameter bounds with
 #'   \code{lower}, \code{upper}, \code{init}), \code{metric} (a cost function),
@@ -20,6 +22,33 @@
 #' @return A named list. For \code{method = "GenSA"}: \code{list(par = ..., mod = ...)}.
 #'   For \code{method = "BayesianTools"}: \code{list(par = ..., mod = ...)}.
 #' @export
+#'
+#' @examples
+#' \donttest{
+#' # Calibrate the four BiomeE mortality/allometry parameters with GenSA.
+#' # To keep the example fast we use a short spin-up and limit function calls.
+#' drivers <- biomee_p_model_drivers
+#' drivers$params_siml[[1]]$spinupyears <- 50L
+#'
+#' settings <- list(
+#'   method = "GenSA",
+#'   metric = cost_rmse_biomee,
+#'   control = list(max.call = 5, verbose = FALSE),
+#'   par = list(
+#'     phiRL     = list(lower = 0.5, upper = 5.0, init = 3.5),
+#'     LAI_light = list(lower = 2.0, upper = 8.0, init = 3.5),
+#'     tf_base   = list(lower = 0.5, upper = 1.5, init = 1.0),
+#'     par_mort  = list(lower = 0.005, upper = 4.0, init = 0.5)
+#'   )
+#' )
+#'
+#' out <- calib_sofun(
+#'   drivers = drivers,
+#'   obs     = biomee_validation,
+#'   settings = settings
+#' )
+#' out$par
+#' }
 calib_sofun <- function(
     drivers,
     obs,
