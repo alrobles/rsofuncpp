@@ -4,7 +4,13 @@
 \alias{runread_pmodel_cpp}
 \title{Read drivers and run the C++17 P-model}
 \usage{
-runread_pmodel_cpp(drivers, par, makecheck = TRUE, parallel = FALSE)
+runread_pmodel_cpp(
+  drivers,
+  par,
+  makecheck = TRUE,
+  parallel = FALSE,
+  ncores = 2L
+)
 }
 \arguments{
 \item{drivers}{A data frame with columns \code{sitename}, \code{params_siml},
@@ -14,7 +20,10 @@ runread_pmodel_cpp(drivers, par, makecheck = TRUE, parallel = FALSE)
 
 \item{makecheck}{Logical.}
 
-\item{parallel}{Logical (not yet supported).}
+\item{parallel}{Logical. If \code{TRUE}, sites are processed in parallel.}
+
+\item{ncores}{Integer. Number of cores used when \code{parallel = TRUE}.
+Defaults to 2.}
 }
 \value{
 A data frame with columns \code{sitename}, \code{site_info} and a list column \code{data}, matching \code{rsofun::runread_pmodel_f()}.

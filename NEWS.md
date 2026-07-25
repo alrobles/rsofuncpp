@@ -12,6 +12,12 @@
   `kphio` using `calib_sofun()` + `GenSA`. `knitr` and `rmarkdown` were
   added to `Suggests` and `VignetteBuilder: knitr` to `DESCRIPTION`.
 
+* Add multi-core site-level parallelism to `runread_pmodel()` and
+  `runread_pmodel_cpp()` via the `parallel` and `ncores` arguments. On Unix
+  `parallel::mclapply()` is used; on Windows a `parallel::parLapply()` cluster
+  is created. Over 337 FluxDataKit sites the 8-core run is ~6x faster than
+  sequential (~7.6 s vs ~1.3 s) and produces identical output.
+
 * Close the residual per-site `kphio` calibration divergence on FluxDataKit
   v3.4.2. The Fortran `calc_optimal_chi` local `mj` has an implicit `SAVE`
   attribute, so it retains its previous value when `vbkg <= 0` (e.g. after the

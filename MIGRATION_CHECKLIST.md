@@ -19,8 +19,8 @@ Checklist of remaining work to consider the `rsofun` → `rsofuncpp` migration c
 | Priority | Item | Status |
 |----------|------|--------|
 | 1 | BiomeE calibration in `calib_sofun()` | Done |
-| 2 | Vignette: P-model usage replicating `rsofun` | In progress |
-| 3 | OpenMP parallel multi-site runs for dramatic speedup | Pending |
+| 2 | Vignette: P-model usage replicating `rsofun` | Done |
+| 3 | OpenMP parallel multi-site runs for dramatic speedup | Done |
 | 4 | BiomeE `Density` 0.31 % → 0 % with `real32` emulation | Pending |
 | 5 | Stan prototype for Bayesian calibration | Pending |
 

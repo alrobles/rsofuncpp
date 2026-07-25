@@ -189,39 +189,71 @@ run_pmodel_cpp_bysite <- function(
 #'   \code{site_info}, and \code{forcing}.
 #' @param par Model parameters list.
 #' @param makecheck Logical.
-#' @param parallel Logical (not yet supported).
+#' @param parallel Logical. If \code{TRUE}, sites are processed in parallel.
+#' @param ncores Integer. Number of cores used when \code{parallel = TRUE}.
+#'   Defaults to 2.
 #' @return A data frame with columns \code{sitename}, \code{site_info} and a list column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
 #' @export
 runread_pmodel_cpp <- function(
     drivers,
     par,
     makecheck = TRUE,
-    parallel = FALSE
+    parallel = FALSE,
+    ncores = 2L
 ) {
   checkmate::assert_flag(parallel)
   checkmate::assert_flag(makecheck)
   checkmate::assert_data_frame(drivers, min.rows = 1L)
+  checkmate::assert_int(ncores, lower = 1L)
   checkmate::assert_names(
     names(drivers),
     must.include = c("sitename", "params_siml", "site_info", "forcing")
   )
   checkmate::assert_list(par, names = "named")
-  if (parallel) {
-    stop("parallel runread not yet supported")
-  }
+
   n <- nrow(drivers)
-  out_list <- vector("list", n)
-  for (i in seq_len(n)) {
-    out_list[[i]] <- run_pmodel_cpp_bysite(
-      sitename    = drivers$sitename[i],
-      params_siml = drivers$params_siml[[i]],
-      site_info   = drivers$site_info[[i]],
-      forcing     = drivers$forcing[[i]],
-      params_modl = par,
-      makecheck   = makecheck,
-      verbose     = FALSE
-    )
+  if (parallel && n > 1L) {
+    worker <- function(i) {
+      run_pmodel_bysite(
+        sitename    = drivers$sitename[i],
+        params_siml = drivers$params_siml[[i]],
+        site_info   = drivers$site_info[[i]],
+        forcing     = drivers$forcing[[i]],
+        params_modl = par,
+        makecheck   = makecheck,
+        verbose     = FALSE
+      )
+    }
+
+    if (.Platform$OS.type == "windows") {
+      cl <- parallel::makeCluster(ncores)
+      on.exit(parallel::stopCluster(cl), add = TRUE)
+      parallel::clusterCall(cl, function() library(rsofuncpp, quietly = TRUE))
+      env <- environment()
+      parallel::clusterExport(cl, c("drivers", "par", "makecheck"), envir = env)
+      out_list <- parallel::parLapply(cl, seq_len(n), worker)
+    } else {
+      out_list <- parallel::mclapply(
+        X         = seq_len(n),
+        FUN       = worker,
+        mc.cores  = ncores
+      )
+    }
+  } else {
+    out_list <- vector("list", n)
+    for (i in seq_len(n)) {
+      out_list[[i]] <- run_pmodel_cpp_bysite(
+        sitename    = drivers$sitename[i],
+        params_siml = drivers$params_siml[[i]],
+        site_info   = drivers$site_info[[i]],
+        forcing     = drivers$forcing[[i]],
+        params_modl = par,
+        makecheck   = makecheck,
+        verbose     = FALSE
+      )
+    }
   }
+
   data.frame(
     sitename  = drivers$sitename,
     site_info = I(drivers$site_info),

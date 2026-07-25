@@ -60,7 +60,8 @@
     drivers  = drivers,
     par      = params_modl,
     makecheck = TRUE,
-    parallel = parallel
+    parallel = parallel,
+    ncores   = ncores
   )
 }
 
