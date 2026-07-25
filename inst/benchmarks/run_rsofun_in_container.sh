@@ -26,17 +26,19 @@ if (!requireNamespace("multidplyr", quietly = TRUE)) {
   install.packages("multidplyr", repos = "https://cloud.r-project.org", lib = lib)
 }
 
-if (!requireNamespace("rsofun", quietly = TRUE)) {
-  message("Installing rsofun from CRAN")
-  install.packages(
-    "rsofun",
-    repos        = "https://cloud.r-project.org",
-    lib          = lib,
-    dependencies = TRUE
-  )
-} else {
-  message("rsofun already installed; skipping")
+# Always reinstall rsofun from CRAN so the baseline uses the published
+# Fortran .so and not a stale local build.
+if (requireNamespace("rsofun", quietly = TRUE)) {
+  message("Removing existing rsofun installation")
+  remove.packages("rsofun", lib = lib)
 }
+message("Installing rsofun from CRAN")
+install.packages(
+  "rsofun",
+  repos        = "https://cloud.r-project.org",
+  lib          = lib,
+  dependencies = TRUE
+)
 EOF
 
 Rscript /tmp/install_rsofun.R

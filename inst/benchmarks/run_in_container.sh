@@ -22,14 +22,14 @@ if (length(missing) > 0) {
   install.packages(missing, repos = "https://cloud.r-project.org", lib = lib)
 }
 
-# Install rsofuncpp from source only if it is not already present.
-# Remove this block if you need to force a rebuild after changing the package.
-if (!requireNamespace("rsofuncpp", quietly = TRUE)) {
-  message("Installing rsofuncpp from ", getwd(), " into ", lib)
-  install.packages(".", repos = NULL, type = "source", lib = lib)
-} else {
-  message("rsofuncpp already installed; skipping source reinstall")
+# Always reinstall rsofuncpp from source so the container uses the exact
+# code in this checkout (the installed user library may be stale).
+if (requireNamespace("rsofuncpp", quietly = TRUE)) {
+  message("Removing existing rsofuncpp installation")
+  remove.packages("rsofuncpp", lib = lib)
 }
+message("Installing rsofuncpp from ", getwd(), " into ", lib)
+install.packages(".", repos = NULL, type = "source", lib = lib)
 EOF
 
 Rscript /tmp/install_rsofuncpp.R
