@@ -2,23 +2,21 @@
 #
 # Measures wall-clock time for running runread_pmodel() over all (or a subset
 # of) the 337 FluxDataKit sites, comparing sequential execution with parallel
-# execution using 2, 4, 6 and 8 cores.
+# execution using a configurable list of core counts.
 #
 # Usage:
-#   Rscript fluxdatakit_runread_parallel.R [n_sites] [out_csv]
+#   Rscript fluxdatakit_runread_parallel.R [n_sites] [ncores_csv] [out_csv]
 #
 # Defaults:
-#   n_sites = all 337 sites
-#   out_csv = fluxdatakit_runread_parallel.csv in the same directory
+#   n_sites   = all 337 sites
+#   ncores    = 1,2,4,8,16,32
+#   out_csv   = fluxdatakit_runread_parallel.csv in the working directory
 
 args <- commandArgs(trailingOnly = TRUE)
 
 n_sites_arg <- if (length(args) >= 1) as.integer(args[1]) else NULL
-out_csv <- if (length(args) >= 2) {
-  args[2]
-} else {
-  "fluxdatakit_runread_parallel.csv"
-}
+ncores_str  <- if (length(args) >= 2) args[2] else "1,2,4,8,16,32"
+out_csv     <- if (length(args) >= 3) args[3] else "fluxdatakit_runread_parallel.csv"
 
 fluxdatakit_data <- Sys.getenv(
   "FLUXDATAKIT_DATA",
@@ -47,6 +45,13 @@ params_modl <- list(
   kc_jmax            = 0.41
 )
 
+parse_cores <- function(s) {
+  as.integer(strsplit(gsub(" ", "", s), ",")[[1]])
+}
+cores <- parse_cores(ncores_str)
+stopifnot(all(cores >= 1L))
+
+# Sequential baseline (parallel = FALSE)
 cat("Running sequential benchmark\n")
 t_seq <- system.time(
   out_seq <- rsofuncpp::runread_pmodel(
@@ -57,11 +62,10 @@ t_seq <- system.time(
   )
 )[[3]]
 
-cores <- c(2L, 4L, 6L, 8L)
 times <- numeric(length(cores))
 for (j in seq_along(cores)) {
   nc <- cores[j]
-  cat("Running parallel benchmark with", nc, "cores\n")
+  cat("Running parallel benchmark with", nc, "core(s)\n")
   t_par <- system.time(
     out_par <- rsofuncpp::runread_pmodel(
       drivers  = d,
@@ -76,11 +80,18 @@ for (j in seq_along(cores)) {
 }
 
 results <- data.frame(
-  n_sites  = n_sites,
-  ncores   = c(1L, cores),
-  elapsed  = c(t_seq, times),
-  speedup  = c(1.0, t_seq / times),
+  n_sites = n_sites,
+  ncores  = cores,
+  elapsed = times,
+  speedup = t_seq / times,
   stringsAsFactors = FALSE
+)
+
+# Insert the sequential baseline as ncores = 1 reference
+results <- rbind(
+  data.frame(n_sites = n_sites, ncores = 1L, elapsed = t_seq, speedup = 1.0,
+             stringsAsFactors = FALSE),
+  results[results$ncores != 1L, , drop = FALSE]
 )
 
 cat("Results:\n")
@@ -88,3 +99,16 @@ print(results)
 
 write.csv(results, out_csv, row.names = FALSE)
 cat("Wrote results to", out_csv, "\n")
+
+# Generate a simple scaling plot
+png_file <- sub("\\.csv$", ".png", out_csv)
+png(png_file, width = 800, height = 600, res = 100)
+par(mfrow = c(1, 2))
+plot(results$ncores, results$elapsed, type = "b", pch = 19, col = "steelblue",
+     xlab = "Cores", ylab = "Elapsed time (s)", main = "P-model FluxDataKit runtime")
+plot(results$ncores, results$speedup, type = "b", pch = 19, col = "darkgreen",
+     xlab = "Cores", ylab = paste0("Speedup (", results$n_sites[1], " sites)"),
+     main = "P-model parallel speedup")
+abline(a = 0, b = 1, col = "gray", lty = 2)
+dev.off()
+cat("Wrote plot to", png_file, "\n")
