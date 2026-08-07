@@ -1247,7 +1247,7 @@ run_pmodel_r_bysite <- function(
 #' @param makecheck Logical.
 #' @param parallel Logical. If \code{TRUE}, sites are processed in parallel.
 #' @param ncores Integer. Number of cores used when \code{parallel = TRUE}.
-#'   Defaults to 2.
+#'   Defaults to 1.
 #' @return A data frame with columns \code{sitename}, \code{site_info} and a list
 #'   column \code{data}, matching \code{rsofun::runread_pmodel_f()}.
 #' @export
@@ -1256,7 +1256,7 @@ runread_pmodel <- function(
   par,
   makecheck = TRUE,
   parallel = FALSE,
-  ncores = 2L
+  ncores = 1L
 ) {
   runread_pmodel_cpp(
     drivers = drivers,
@@ -1287,7 +1287,7 @@ runread_pmodel_r <- function(
   par,
   makecheck = TRUE,
   parallel = FALSE,
-  ncores = 2L
+  ncores = 1L
 ) {
   if (!(is.data.frame(drivers) &&
     all(c("sitename", "params_siml", "site_info", "forcing") %in% names(drivers)))) {

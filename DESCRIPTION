@@ -7,17 +7,21 @@ Authors@R: c(
            email = "a.l.robles.fernandez@gmail.com",
            role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-4674-4270")),
-    person("Benjamin", "Stocker", role = "aut"),
-    person("Koen", "Hufkens", role = "aut"),
+    person("Benjamin", "Stocker", role = c("aut", "cph")),
+    person("Koen", "Hufkens", role = "ctb"),
+    person("Fabian", "Bernhard", role = "ctb"),
+    person("Josefa Aran", "Paredes", role = "ctb"),
     person("Tyler", "Davis", role = "ctb"))
 Description:
-    A drop-in C++17 replacement for the 'rsofun' R package
-    (Stocker et al. 2020 <doi:10.5194/gmd-13-1545-2020>),
-    removing the Fortran 90 dependency while preserving the same R API
-    and validation data. It provides the P-model and BiomeE ecosystem
-    simulators with 'Rcpp' and 'RcppParallel' backends. Reference
-    implementations in base R are retained and cross-language parity
-    tests ensure numerical equivalence with the original Fortran code.
+    A drop-in C++17 reimplementation of the 'rsofun' R package
+    (Paredes et al. 2025 <doi:10.5194/gmd-18-9855-2025>;
+    Stocker et al. 2020 <doi:10.5194/gmd-13-1545-2020>),
+    removing the Fortran 90 build dependency while preserving the same
+    R API and validation data. It provides the P-model and BiomeE
+    ecosystem simulators with 'Rcpp' and 'RcppParallel' backends.
+    Pure-R reference implementations are retained and cross-language
+    parity tests ensure numerical equivalence with the original
+    Fortran code. See 'inst/ATTRIBUTION.md' for the full attribution.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true
@@ -40,7 +44,7 @@ Suggests:
     rmarkdown
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-URL: https://github.com/alrobles/rsofuncpp
-BugReports: https://github.com/alrobles/rsofuncpp/issues
+URL: https://github.com/alrobles/rsofuncpp-devel, https://github.com/geco-bern/rsofun
+BugReports: https://github.com/alrobles/rsofuncpp-devel/issues
 Config/roxygen2/version: 8.0.0
 RoxygenNote: 7.1.2

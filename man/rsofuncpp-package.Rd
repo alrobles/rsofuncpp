@@ -13,8 +13,9 @@ validation data.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/alrobles/rsofuncpp}
-  \item Report bugs at \url{https://github.com/alrobles/rsofuncpp/issues}
+  \item \url{https://github.com/alrobles/rsofuncpp-devel}
+  \item \url{https://github.com/geco-bern/rsofun}
+  \item Report bugs at \url{https://github.com/alrobles/rsofuncpp-devel/issues}
 }
 
 }
@@ -23,13 +24,14 @@ Useful links:
 
 Authors:
 \itemize{
-  \item Angel Luis Robles Fernandez \email{a.l.robles.fernandez@gmail.com} (\href{https://orcid.org/0000-0002-4674-4270}{ORCID})
-  \item Benjamin Stocker
-  \item Koen Hufkens
+  \item Benjamin Stocker [copyright holder]
 }
 
 Other contributors:
 \itemize{
+  \item Koen Hufkens [contributor]
+  \item Fabian Bernhard [contributor]
+  \item Josefa Aran Paredes [contributor]
   \item Tyler Davis [contributor]
 }
 
