@@ -65,6 +65,14 @@ R CMD check --as-cran --no-manual .
 
 GPL (>= 3)
 
+## Original repository link
+
+[`https://github.com/geco-bern/rsofun`](https://github.com/geco-bern/rsofun)
+
 ## References
 
 Stocker, B. D., Wang, H., Smith, N. G., et al. (2020). Development and evaluation of a geographically scalable plant phenology model. *Geoscientific Model Development*, 13, 1545–1581. https://doi.org/10.5194/gmd-13-1545-2020.
+
+Stocker, B., Hufkens, K., Bernhard, F., et al. (2025). geco-bern/rsofun: rsofun 5.1.0. Zenodo. https://doi.org/10.5281/zenodo.17313273.
+
+Paredes, J. A., Bernhard, F., Hufkens, K., et al. (2025). rsofun v5. 1: a model-data integration framework for simulating ecosystem processes. Geoscientific Model Development, 18(23), 9855–9878.
