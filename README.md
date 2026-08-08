@@ -28,7 +28,7 @@ All scientific concepts, equations, and default parameter values come from these
 
 ```r
 # install.packages("remotes")
-remotes::install_github("alrobles/rsofuncpp-devel")
+remotes::install_github("alrobles/rsofuncpp")
 ```
 
 ## Quick start

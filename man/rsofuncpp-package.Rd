@@ -13,9 +13,9 @@ validation data.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/alrobles/rsofuncpp-devel}
+  \item \url{https://github.com/alrobles/rsofuncpp}
   \item \url{https://github.com/geco-bern/rsofun}
-  \item Report bugs at \url{https://github.com/alrobles/rsofuncpp-devel/issues}
+  \item Report bugs at \url{https://github.com/alrobles/rsofuncpp/issues}
 }
 
 }
