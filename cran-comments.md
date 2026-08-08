@@ -17,9 +17,9 @@
 
 * **New submission.** The CRAN incoming feasibility check also flags the
   `DESCRIPTION`/`man/rsofuncpp-package.Rd` URLs
-  (`https://github.com/alrobles/rsofuncpp` and
-  `https://github.com/alrobles/rsofuncpp/issues`) as returning 404. This is
-  because the repository is still private in the local test environment; it
+  (`https://github.com/alrobles/rsofuncpp-devel` and
+  `https://github.com/alrobles/rsofuncpp-devel/issues`) as returning 404.
+  This is because the repository is private in the local test environment; it
   will be public before CRAN release and the URLs are otherwise correct.
 * **Suggested package not available for checking:** `BayesianTools` is an
   optional dependency used only when `calib_sofun(..., method = "BayesianTools")`

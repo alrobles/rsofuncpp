@@ -12,13 +12,23 @@
 
 See `inst/notes/project-status.md` for the full progress report.
 
-The package follows the SSDLC used across the alrobles R portfolio: a pure-R reference (`_r`) is retained, a C++17 implementation (`_cpp`) is added, and `testthat` parity tests (`test-*_cpp_vs_r.R`) gate public dispatch.
+The package follows the SSDLC used across the alrobles R portfolio: a pure-R reference (`_r`) is retained, a C++17 implementation (`_cpp`) is added, and `testthat` parity tests (`test-*_cpp_vs_r.R`) gate public dispatch. See `inst/parity-notes/consistency-tests.md` for the full comparison protocol against `rsofun`.
+
+## Origin and attribution
+
+`rsofuncpp` is an independent downstream reimplementation of the `rsofun` R package developed by the Geocomputation and Earth Observation group at the University of Bern. It is **not** an official fork, but it is intended to be a drop-in, API-compatible replacement and a testbed for a modern C++17 backend.
+
+- Original repository: https://github.com/geco-bern/rsofun
+- `rsofun` v5.1 paper (GMD, 2025): Paredes, J. A., Bernhard, F., Hufkens, K., Marcadella, M., & Stocker, B. D. *rsofun v5.1: a model-data integration framework for simulating ecosystem processes*. https://doi.org/10.5194/gmd-18-9855-2025
+- P-model (GMD, 2020): Stocker, B. D., Wang, H., Smith, N. G., et al. *Development and evaluation of a geographically scalable plant phenology model*. https://doi.org/10.5194/gmd-13-1545-2020
+
+All scientific concepts, equations, and default parameter values come from these publications and from the `rsofun` source code. The `rsofuncpp` contribution is the C++17/Rcpp implementation, the parity validation suite, and the multi-site parallel dispatcher.
 
 ## Installation
 
 ```r
 # install.packages("remotes")
-remotes::install_github("alrobles/rsofuncpp")
+remotes::install_github("alrobles/rsofuncpp-devel")
 ```
 
 ## Quick start

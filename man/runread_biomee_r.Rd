@@ -4,13 +4,18 @@
 \alias{runread_biomee_r}
 \title{Run BiomeE for multiple sites (pure-R reference)}
 \usage{
-runread_biomee_r(drivers, makecheck = TRUE)
+runread_biomee_r(drivers, makecheck = TRUE, parallel = FALSE, ncores = 1L)
 }
 \arguments{
 \item{drivers}{A nested data frame with one row per site and columns named
 according to the arguments of \code{\link{run_biomee_r_bysite}}.}
 
 \item{makecheck}{Logical; whether to run input checks.}
+
+\item{parallel}{Logical. Kept for API compatibility; ignored in the
+reference implementation.}
+
+\item{ncores}{Integer. Kept for API compatibility; ignored.}
 }
 \value{
 A data frame with one row per site: a \code{sitename} column and one

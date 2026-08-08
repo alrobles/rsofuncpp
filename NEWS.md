@@ -1,5 +1,14 @@
 # rsofuncpp 0.1.0 (development)
 
+* Add explicit upstream attribution in `README.md`, `DESCRIPTION` and new
+  `inst/ATTRIBUTION.md`, citing `geco-bern/rsofun`, Stocker et al. 2020 GMD
+  and Paredes et al. 2025 GMD. Add `settings_calib`, `logpath` and the
+  `name`/`logpath`/`walltime` return fields to `calib_sofun()` for API
+  compatibility with `rsofun::calib_sofun()`. Add `parallel` and `ncores`
+  arguments to `runread_biomee()` (kept for compatibility; BiomeE remains
+  sequential). Set `runread_pmodel()` default `ncores` to 1. Document the
+  full consistency-test protocol in `inst/parity-notes/consistency-tests.md`.
+
 * BiomeE parameter calibration is now supported through `calib_sofun()`.
   The dispatcher accepts `metric = cost_rmse_biomee` (or
   `cost_likelihood_biomee`) and a `settings$par` list for `phiRL`,

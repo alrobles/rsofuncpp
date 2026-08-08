@@ -10,17 +10,24 @@
 #' @param obs A nested data frame of observations. For the P-model see
 #'   \code{\link{p_model_validation}}; for BiomeE see
 #'   \code{\link{biomee_validation}}.
-#' @param settings List with elements \code{method} ("GenSA" or
+#' @param settings Deprecated alias; retained for backward compatibility.
+#'   Use \code{settings_calib} instead.
+#' @param settings_calib List with elements \code{method} ("GenSA" or
 #'   "BayesianTools"), \code{par} (named list of parameter bounds with
 #'   \code{lower}, \code{upper}, \code{init}), \code{metric} (a cost function),
-#'   and \code{control} (passed to the optimizer).
+#'   and \code{control} (passed to the optimizer). Matches
+#'   \code{rsofun::calib_sofun()} argument name.
 #' @param optim_out Logical. If \code{TRUE} (default), return the full
 #'   optimizer output object as \code{mod}.
+#' @param logpath Character. Path for a calibration log file. Kept for API
+#'   compatibility with \code{rsofun::calib_sofun()}; if supplied it is
+#'   returned in the output list but no log is written.
 #' @param ... Additional arguments passed to the cost function (e.g.
 #'   \code{par_fixed}, \code{targets}).
 #'
-#' @return A named list. For \code{method = "GenSA"}: \code{list(par = ..., mod = ...)}.
-#'   For \code{method = "BayesianTools"}: \code{list(par = ..., mod = ...)}.
+#' @return A named list containing \code{par}, \code{mod}, \code{name},
+#'   \code{logpath}, and \code{walltime}, matching the structure returned by
+#'   \code{rsofun::calib_sofun()}.
 #' @export
 #'
 #' @examples
@@ -52,26 +59,52 @@
 calib_sofun <- function(
   drivers,
   obs,
-  settings,
+  settings = NULL,
+  settings_calib = NULL,
   optim_out = TRUE,
+  logpath = NULL,
   ...
 ) {
+  if (!is.null(settings_calib) && !is.null(settings)) {
+    stop("Only one of 'settings' or 'settings_calib' should be provided.")
+  }
+  if (!is.null(settings_calib)) {
+    settings <- settings_calib
+  }
+  if (is.null(settings)) {
+    stop("Either 'settings' or 'settings_calib' must be provided.")
+  }
+
   checkmate::assert_data_frame(drivers, min.rows = 1L)
   checkmate::assert_data_frame(obs, min.rows = 1L)
   checkmate::assert_list(settings, names = "named")
-  checkmate::assert_names(names(settings), must.include = c("method", "par", "metric", "control"))
+  checkmate::assert_names(
+    names(settings),
+    must.include = c("method", "par", "metric", "control")
+  )
   checkmate::assert_string(settings$method)
   checkmate::assert_flag(optim_out)
 
+  if (is.null(logpath)) {
+    logpath <- file.path(tempdir(), "out_calib.log.txt")
+  }
+  name <- "my_calibration_name"
+
   if (!is.data.frame(obs) || nrow(obs) == 0) {
     warning("no validation data available, returning NA parameters")
-    return(stats::setNames(
-      as.list(rep(NA_real_, length(settings$par))),
-      names(settings$par)
+    return(list(
+      par = stats::setNames(
+        as.list(rep(NA_real_, length(settings$par))),
+        names(settings$par)
+      ),
+      name = name,
+      logpath = logpath,
+      walltime = 0
     ))
   }
 
   method <- tolower(as.character(settings$method))
+  start_time <- as.numeric(Sys.time())
 
   if (method == "gensa") {
     if (!requireNamespace("GenSA", quietly = TRUE)) {
@@ -97,11 +130,6 @@ calib_sofun <- function(
 
     par <- out$par
     names(par) <- par_names
-    if (optim_out) {
-      list(par = par, mod = out)
-    } else {
-      list(par = par)
-    }
   } else if (method == "bayesiantools") {
     if (!requireNamespace("BayesianTools", quietly = TRUE)) {
       stop("Package 'BayesianTools' is required for method = 'BayesianTools'")
@@ -149,15 +177,28 @@ calib_sofun <- function(
       settings      = bt_settings
     )
 
-    bt_par <- bt$MAP(out)$parametersMAP
-    names(bt_par) <- par_names
-
-    if (optim_out) {
-      list(par = bt_par, mod = out)
-    } else {
-      list(par = bt_par)
-    }
+    par <- bt$MAP(out)$parametersMAP
+    names(par) <- par_names
   } else {
     stop("Unknown calibration method: ", settings$method)
+  }
+
+  walltime <- as.numeric(Sys.time()) - start_time
+
+  if (optim_out) {
+    list(
+      par = par,
+      mod = out,
+      name = name,
+      logpath = logpath,
+      walltime = walltime
+    )
+  } else {
+    list(
+      par = par,
+      name = name,
+      logpath = logpath,
+      walltime = walltime
+    )
   }
 }

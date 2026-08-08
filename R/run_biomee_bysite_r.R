@@ -638,11 +638,19 @@ run_biomee_bysite <- function(
 #' @param drivers A nested data frame with one row per site and columns named
 #'   according to the arguments of \code{\link{run_biomee_r_bysite}}.
 #' @param makecheck Logical; whether to run input checks.
+#' @param parallel Logical. Kept for API compatibility; ignored in the
+#'   reference implementation.
+#' @param ncores Integer. Kept for API compatibility; ignored.
 #' @return A data frame with one row per site: a \code{sitename} column and one
 #'   column per land unit (named \code{data} when a single land unit is used).
 #' @keywords internal
 #' @export
-runread_biomee_r <- function(drivers, makecheck = TRUE) {
+runread_biomee_r <- function(
+  drivers,
+  makecheck = TRUE,
+  parallel = FALSE,
+  ncores = 1L
+) {
   .runread_biomee_impl(drivers, makecheck, run_biomee_r_bysite)
 }
 
@@ -656,10 +664,18 @@ runread_biomee_r <- function(drivers, makecheck = TRUE) {
 #' @param drivers A nested data frame with one row per site and columns named
 #'   according to the arguments of \code{\link{run_biomee_bysite}}.
 #' @param makecheck Logical; whether to run input checks.
+#' @param parallel Logical. Kept for API compatibility with
+#'   \code{rsofun::runread_biomee_f()}; currently ignored (BiomeE is sequential).
+#' @param ncores Integer. Kept for API compatibility; currently ignored.
 #' @return A data frame with one row per site: a \code{sitename} column and one
 #'   column per land unit (named \code{data} when a single land unit is used).
 #' @export
-runread_biomee <- function(drivers, makecheck = TRUE) {
+runread_biomee <- function(
+  drivers,
+  makecheck = TRUE,
+  parallel = FALSE,
+  ncores = 1L
+) {
   driver_fun <- if (isTRUE(biomee_cpp_ready())) {
     run_biomee_cpp_bysite
   } else {

@@ -4,7 +4,15 @@
 \alias{calib_sofun}
 \title{Calibrate SOFUN model parameters}
 \usage{
-calib_sofun(drivers, obs, settings, optim_out = TRUE, ...)
+calib_sofun(
+  drivers,
+  obs,
+  settings = NULL,
+  settings_calib = NULL,
+  optim_out = TRUE,
+  logpath = NULL,
+  ...
+)
 }
 \arguments{
 \item{drivers}{A nested data frame of driver data. For the P-model see
@@ -15,20 +23,29 @@ calib_sofun(drivers, obs, settings, optim_out = TRUE, ...)
 \code{\link{p_model_validation}}; for BiomeE see
 \code{\link{biomee_validation}}.}
 
-\item{settings}{List with elements \code{method} ("GenSA" or
+\item{settings}{Deprecated alias; retained for backward compatibility.
+Use \code{settings_calib} instead.}
+
+\item{settings_calib}{List with elements \code{method} ("GenSA" or
 "BayesianTools"), \code{par} (named list of parameter bounds with
 \code{lower}, \code{upper}, \code{init}), \code{metric} (a cost function),
-and \code{control} (passed to the optimizer).}
+and \code{control} (passed to the optimizer). Matches
+\code{rsofun::calib_sofun()} argument name.}
 
 \item{optim_out}{Logical. If \code{TRUE} (default), return the full
 optimizer output object as \code{mod}.}
+
+\item{logpath}{Character. Path for a calibration log file. Kept for API
+compatibility with \code{rsofun::calib_sofun()}; if supplied it is
+returned in the output list but no log is written.}
 
 \item{...}{Additional arguments passed to the cost function (e.g.
 \code{par_fixed}, \code{targets}).}
 }
 \value{
-A named list. For \code{method = "GenSA"}: \code{list(par = ..., mod = ...)}.
-  For \code{method = "BayesianTools"}: \code{list(par = ..., mod = ...)}.
+A named list containing \code{par}, \code{mod}, \code{name},
+  \code{logpath}, and \code{walltime}, matching the structure returned by
+  \code{rsofun::calib_sofun()}.
 }
 \description{
 Dispatcher for P-model and BiomeE parameter calibration. Mirrors
